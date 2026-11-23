@@ -35,9 +35,19 @@ public class AppointmentMedicalController {
     @GetMapping("/appointments")
     public ResponseEntity<List<Appointment>> getAppointmentsByUser(
             @RequestParam(value = "userId", required = false) Long userId,
-            @RequestParam(value = "user_id", required = false) Long userIdSnake
+            @RequestParam(value = "user_id", required = false) Long userIdSnake,
+            @RequestParam(value = "status", required = false) String status
     ) {
-        return ResponseEntity.ok(appointmentMedicalService.getAppointmentsByUser(firstNonNull(userId, userIdSnake)));
+        Long resolvedUserId = firstNonNull(userId, userIdSnake);
+        if (resolvedUserId == null) {
+            return ResponseEntity.ok(appointmentMedicalService.getAllAppointments(status));
+        }
+        return ResponseEntity.ok(appointmentMedicalService.getAppointmentsByUser(resolvedUserId));
+    }
+
+    @GetMapping("/appointments/user/{userId}")
+    public ResponseEntity<List<Appointment>> getUserAppointmentsByPath(@PathVariable("userId") Long userId) {
+        return ResponseEntity.ok(appointmentMedicalService.getAppointmentsByUser(userId));
     }
 
     @GetMapping("/appointments/{id}")
@@ -68,7 +78,7 @@ public class AppointmentMedicalController {
         return ResponseEntity.ok(appointmentMedicalService.getAllAppointments(status));
     }
 
-    @PutMapping("/admin/appointments/{id}/status")
+    @PutMapping({"/admin/appointments/{id}/status", "/appointments/{id}/status"})
     public ResponseEntity<Appointment> updateAppointmentStatus(
             @PathVariable("id") Long appointmentId,
             @RequestParam(value = "status", required = false) String status,
@@ -79,7 +89,7 @@ public class AppointmentMedicalController {
         ));
     }
 
-    @PostMapping(value = "/admin/appointments/{id}/complete", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = {"/admin/appointments/{id}/complete", "/appointments/{id}/complete"}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<MedicalHistory> completeAppointmentAndPrescribe(
             @PathVariable("id") Long appointmentId,
             @RequestParam(value = "pet_id", required = false) Long petId,
@@ -94,6 +104,28 @@ public class AppointmentMedicalController {
         MultipartFile image = prescriptionImage != null ? prescriptionImage : prescriptionImageSnake;
         return ResponseEntity.ok(appointmentMedicalService.completeAppointmentAndPrescribe(
                 appointmentId, firstNonNull(petId, petIdCamel), symptoms, diagnosis, prescription, cost, image
+        ));
+    }
+
+    @PostMapping(value = {"/admin/appointments/{id}/complete", "/appointments/{id}/complete"}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<MedicalHistory> completeAppointmentAndPrescribeJson(
+            @PathVariable("id") Long appointmentId,
+            @RequestBody MedicalHistory medicalRequest
+    ) {
+        return ResponseEntity.ok(appointmentMedicalService.completeAppointmentAndPrescribeJson(
+                appointmentId, medicalRequest
+        ));
+    }
+
+    @GetMapping("/medical-histories/user/{userId}")
+    public ResponseEntity<List<MedicalHistory>> getMedicalHistoriesByUser(@PathVariable("userId") Long userId) {
+        return ResponseEntity.ok(appointmentMedicalService.getMedicalHistoriesByUser(userId));
+    }
+
+    @GetMapping("/medical-histories/user/{userId}/total-cost")
+    public ResponseEntity<java.util.Map<String, BigDecimal>> getTotalMedicalCostByUser(@PathVariable("userId") Long userId) {
+        return ResponseEntity.ok(java.util.Map.of(
+                "totalCost", appointmentMedicalService.getTotalMedicalCostByUser(userId)
         ));
     }
 

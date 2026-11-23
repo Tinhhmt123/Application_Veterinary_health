@@ -209,6 +209,42 @@ public class AppointmentMedicalService {
         return medicalHistoryRepository.save(history);
     }
 
+    @Transactional
+    public MedicalHistory completeAppointmentAndPrescribeJson(Long appointmentId, MedicalHistory request) {
+        if (request == null) {
+            throw badRequest("Dữ liệu bệnh án không hợp lệ!");
+        }
+        MedicalHistory saved = completeAppointmentAndPrescribe(
+                appointmentId,
+                request.getPetId(),
+                request.getSymptoms(),
+                request.getDiagnosis(),
+                request.getPrescription(),
+                request.getCost(),
+                null
+        );
+        String imageUrl = trimToNull(request.getPrescriptionImageUrl());
+        if (imageUrl != null) {
+            saved.setPrescriptionImageUrl(imageUrl);
+            saved = medicalHistoryRepository.save(saved);
+        }
+        return saved;
+    }
+
+    public List<MedicalHistory> getMedicalHistoriesByUser(Long userId) {
+        requireUser(userId, false);
+        List<Pet> userPets = petRepository.findByUserIdOrderByIdDesc(userId);
+        List<MedicalHistory> result = new java.util.ArrayList<>();
+        for (Pet pet : userPets) {
+            result.addAll(medicalHistoryRepository.findByPetIdOrderByVisitDateDescIdDesc(pet.getId()));
+        }
+        return result;
+    }
+
+    public BigDecimal getTotalMedicalCostByUser(Long userId) {
+        return sumHistoryCost(getMedicalHistoriesByUser(userId));
+    }
+
     public List<MedicalHistory> getMedicalHistoriesByPet(Long petId) {
         requirePet(petId);
         return medicalHistoryRepository.findByPetIdOrderByVisitDateDescIdDesc(petId);
