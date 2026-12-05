@@ -3,46 +3,77 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@color/stitch_surface_card"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="18dp">
 
-    <TextView
-        android:id="@+id/tvWeightDialogTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="⚖️ Nhật ký cân nặng"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_ms_scale"
+            app:tint="@color/stitch_primary" />
+
+        <TextView
+            android:id="@+id/tvWeightDialogTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="Nhật ký cân nặng"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="17.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tvWeightDialogCurrent"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_stitch_pill_secondary"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
         android:text="Cân nặng hiện tại: 0.0 kg"
-        android:textColor="@color/emerald_700"
-        android:textSize="13sp"
+        android:textColor="@color/stitch_on_secondary_container"
+        android:textSize="12.5sp"
         android:textStyle="bold" />
 
     <!-- Form ghi nhận / chỉnh sửa cân nặng -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilWeightDialogValue"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:layout_weight="0.9"
+            android:layout_weight="0.95"
             android:hint="Cân nặng (kg) *"
+            app:boxBackgroundColor="@color/stitch_surface_low"
             app:boxCornerRadiusBottomEnd="14dp"
             app:boxCornerRadiusBottomStart="14dp"
             app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp">
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary"
+            app:boxStrokeErrorColor="@color/stitch_error"
+            app:errorEnabled="true"
+            app:errorIconDrawable="@null"
+            app:errorTextAppearance="@style/StitchErrorTextAppearance"
+            app:errorTextColor="@color/stitch_error"
+            app:helperText=" "
+            app:helperTextEnabled="true"
+            app:helperTextTextAppearance="@style/StitchErrorTextAppearance">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etWeightDialogValue"
@@ -50,7 +81,8 @@
                 android:layout_height="wrap_content"
                 android:inputType="numberDecimal"
                 android:singleLine="true"
-                android:textSize="13sp" />
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13.5sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -58,12 +90,17 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:layout_weight="1.1"
+            android:layout_weight="1.05"
             android:hint="Ngày đo"
+            app:boxBackgroundColor="@color/stitch_surface_low"
             app:boxCornerRadiusBottomEnd="14dp"
             app:boxCornerRadiusBottomStart="14dp"
             app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp">
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary"
+            app:helperText=" "
+            app:helperTextEnabled="true"
+            app:helperTextTextAppearance="@style/StitchErrorTextAppearance">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etWeightDialogDate"
@@ -72,7 +109,8 @@
                 android:clickable="true"
                 android:focusable="false"
                 android:singleLine="true"
-                android:textSize="13sp" />
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13.5sp" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
@@ -80,56 +118,63 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="2dp"
         android:hint="Ghi chú (VD: Sau tẩy giun, khám định kỳ...)"
+        app:boxBackgroundColor="@color/stitch_surface_low"
         app:boxCornerRadiusBottomEnd="14dp"
         app:boxCornerRadiusBottomStart="14dp"
         app:boxCornerRadiusTopEnd="14dp"
-        app:boxCornerRadiusTopStart="14dp">
+        app:boxCornerRadiusTopStart="14dp"
+        app:boxStrokeColor="@color/stitch_primary">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etWeightDialogNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:textSize="13sp" />
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13.5sp" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnWeightDialogCancelEdit"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
             android:layout_marginEnd="8dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:letterSpacing="0"
             android:text="Hủy sửa"
             android:textAllCaps="false"
-            android:textSize="12sp"
+            android:textColor="@color/stitch_on_surface_variant"
+            android:textSize="12.5sp"
             android:visibility="gone"
-            app:cornerRadius="19dp" />
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/stitch_outline_variant" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnWeightDialogSave"
+            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="42dp"
             android:layout_weight="1"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:letterSpacing="0"
             android:text="Ghi nhận cân nặng"
             android:textAllCaps="false"
-            android:textSize="13sp"
+            android:textColor="@color/stitch_on_primary_solid"
+            android:textSize="13.5sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/emerald_600"
-            app:cornerRadius="19dp" />
+            app:backgroundTint="@color/stitch_primary_solid"
+            app:cornerRadius="12dp" />
     </LinearLayout>
 
     <ProgressBar
@@ -146,9 +191,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
+        android:background="@drawable/bg_stitch_dashed_box"
         android:gravity="center"
+        android:padding="14dp"
         android:text="Chưa có bản ghi cân nặng nào"
-        android:textColor="?android:attr/textColorSecondary"
+        android:textColor="@color/stitch_on_surface_variant"
         android:textSize="13sp"
         android:visibility="gone" />
 
@@ -162,13 +209,15 @@
         android:id="@+id/btnWeightDialogClose"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="match_parent"
-        android:layout_height="38dp"
+        android:layout_height="40dp"
         android:layout_marginTop="10dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:letterSpacing="0"
         android:text="Đóng"
         android:textAllCaps="false"
-        app:cornerRadius="19dp" />
+        android:textColor="@color/stitch_on_surface_variant"
+        app:cornerRadius="12dp"
+        app:strokeColor="@color/stitch_outline_variant" />
 
 </LinearLayout>

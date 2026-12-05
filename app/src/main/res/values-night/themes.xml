@@ -1,15 +1,21 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Night mode theme (Khi bật Dark Mode trong thanh Menu trượt) -->
+    <!-- Night mode theme chuẩn Google Stitch (Dark Mode) -->
     <style name="Theme.Healthy_Pet" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/emerald_500</item>
-        <item name="colorPrimaryVariant">@color/slate_900</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/emerald_500</item>
-        <item name="colorSecondaryVariant">@color/emerald_500</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="android:statusBarColor" tools:targetApi="l">@color/slate_900</item>
-        <item name="android:windowBackground">@color/slate_900</item>
-        <item name="colorSurface">@color/slate_800</item>
-        <item name="colorOnSurface">@color/white</item>
+        <item name="colorPrimary">@color/stitch_primary</item>
+        <item name="colorPrimaryVariant">@color/stitch_primary_container</item>
+        <item name="colorOnPrimary">@color/stitch_on_primary</item>
+        <item name="colorSecondary">@color/stitch_secondary</item>
+        <item name="colorSecondaryVariant">@color/stitch_primary_container</item>
+        <item name="colorOnSecondary">@color/stitch_on_secondary</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@color/stitch_status_bar</item>
+        <item name="android:windowBackground">@color/stitch_surface</item>
+        <item name="android:colorBackground">@color/stitch_surface</item>
+        <item name="colorSurface">@color/stitch_surface_card</item>
+        <item name="colorOnSurface">@color/stitch_on_surface</item>
+        <item name="android:textColorPrimary">@color/stitch_on_surface</item>
+        <item name="android:textColorSecondary">@color/stitch_on_surface_variant</item>
+        <item name="colorError">@color/stitch_error</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
     </style>
 </resources>

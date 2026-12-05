@@ -22,6 +22,7 @@ import com.example.healthy_pet.R;
 import com.example.healthy_pet.api.RetrofitClient;
 import com.example.healthy_pet.models.User;
 import com.example.healthy_pet.ui.component.Auth_Otp_Dialog_User;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.example.healthy_pet.utils.SessionManager;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
@@ -31,6 +32,7 @@ import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -52,6 +54,8 @@ import retrofit2.Response;
  */
 public class Login_Admin_User extends Fragment {
 
+    private TextInputLayout tilLoginEmail;
+    private TextInputLayout tilLoginPassword;
     private TextInputEditText etLoginEmail;
     private TextInputEditText etLoginPassword;
 
@@ -93,8 +97,13 @@ public class Login_Admin_User extends Fragment {
 
         sessionManager = new SessionManager(requireContext());
 
+        tilLoginEmail = view.findViewById(R.id.tilLoginEmail);
+        tilLoginPassword = view.findViewById(R.id.tilLoginPassword);
         etLoginEmail = view.findViewById(R.id.etLoginEmail);
         etLoginPassword = view.findViewById(R.id.etLoginPassword);
+
+        FormErrorHelper.attachAutoClear(tilLoginEmail, etLoginEmail);
+        FormErrorHelper.attachAutoClear(tilLoginPassword, etLoginPassword);
 
         btnLoginSubmit = view.findViewById(R.id.btnLoginSubmit);
         btnForgotPassword = view.findViewById(R.id.btnForgotPassword);
@@ -285,6 +294,8 @@ public class Login_Admin_User extends Fragment {
     }
 
     private void handleLogin() {
+        FormErrorHelper.clearAll(tilLoginEmail, tilLoginPassword);
+
         String email = etLoginEmail.getText() != null
                 ? etLoginEmail.getText().toString().trim()
                 : "";
@@ -294,14 +305,12 @@ public class Login_Admin_User extends Fragment {
                 : "";
 
         if (email.isEmpty()) {
-            etLoginEmail.setError("Vui lòng nhập Email");
-            etLoginEmail.requestFocus();
+            FormErrorHelper.showError(tilLoginEmail, etLoginEmail, "Vui lòng nhập Email");
             return;
         }
 
         if (password.isEmpty()) {
-            etLoginPassword.setError("Vui lòng nhập Mật khẩu");
-            etLoginPassword.requestFocus();
+            FormErrorHelper.showError(tilLoginPassword, etLoginPassword, "Vui lòng nhập Mật khẩu");
             return;
         }
 

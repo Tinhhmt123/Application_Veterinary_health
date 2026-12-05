@@ -1,44 +1,33 @@
 package com.example.healthy_pet;
 
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
-
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CircleCrop;
-import com.example.healthy_pet.ui.Page_Admin;
-import com.example.healthy_pet.ui.Page_User;
-import com.example.healthy_pet.ui.auth.Login_Admin_User;
-import com.example.healthy_pet.ui.vaccine.VaccineAlertFragment;
-import com.example.healthy_pet.utils.ImageMultipartUtils;
-import com.example.healthy_pet.utils.SessionManager;
-import com.google.android.material.switchmaterial.SwitchMaterial;
-import com.example.healthy_pet.ui.ai.AiPetFragment;
-
 import com.example.healthy_pet.repository.AppointmentRepository;
 import com.example.healthy_pet.repository.MedicalHistoryRepository;
+import com.example.healthy_pet.ui.Page_Admin;
+import com.example.healthy_pet.ui.Page_User;
+import com.example.healthy_pet.ui.ai.AiPetFragment;
+import com.example.healthy_pet.ui.auth.Login_Admin_User;
+import com.example.healthy_pet.ui.history.HistoryHubFragment;
+import com.example.healthy_pet.ui.vaccine.VaccineAlertFragment;
+import com.example.healthy_pet.utils.SessionManager;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 
 /**
  * Activity gốc của Healthy Pet.
- * activity_main.xml chỉ cung cấp DrawerLayout, fragmentContainer và các view cài đặt
- * trong drawer. Header/footer điều hướng USER/ADMIN nằm trong Page_User/Page_Admin,
- * vì vậy MainActivity không ánh xạ các ID topAppBar hoặc bottomNavUser/Admin.
+ * Quản lý DrawerLayout chuẩn Google Stitch, trạng thái Light/Dark Mode và điều hướng trang gốc.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -73,9 +62,8 @@ public class MainActivity extends AppCompatActivity {
         setupDrawerCloseButton();
         setupLogoutButton();
         setupDrawerNavigationItems();
-        setupAiChatButton(); // Thêm dòng này
+        setupAiChatButton();
         syncDrawerUserHeader();
-
 
         if (savedInstanceState == null) {
             if (sessionManager.isLoggedIn()) {
@@ -124,12 +112,14 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** Đồng bộ tên, email, vai trò và ảnh đại diện trong header menu. */
+    /** Đồng bộ tên, email, vai trò, màu nền header và ảnh đại diện trong Drawer. */
     public void syncDrawerUserHeader() {
         if (sessionManager == null) return;
 
+        View headerLayout = findViewById(R.id.layoutDrawerHeader);
         TextView tvName = findViewById(R.id.tvDrawerUserName);
         TextView tvEmail = findViewById(R.id.tvDrawerUserEmail);
+        TextView tvRoleBadge = findViewById(R.id.tvDrawerUserRoleBadge);
         ImageView ivAvatar = findViewById(R.id.ivDrawerUserAvatar);
 
         String fullName = sessionManager.getFullName();
@@ -137,13 +127,29 @@ public class MainActivity extends AppCompatActivity {
         String role = sessionManager.getRole();
         isAdminMode = "ADMIN".equalsIgnoreCase(role);
 
+        if (headerLayout != null) {
+            headerLayout.setBackgroundColor(ContextCompat.getColor(
+                    this, isAdminMode ? R.color.stitch_header_admin : R.color.stitch_header_user));
+        }
+
         if (tvName != null) {
             tvName.setText(fullName == null || fullName.trim().isEmpty()
                     ? "Healthy Pet" : fullName);
         }
         if (tvEmail != null) {
-            String roleLabel = isAdminMode ? "Quản trị viên" : "Khách hàng";
-            tvEmail.setText((email == null ? "" : email) + " • " + roleLabel);
+            tvEmail.setText(email == null || email.trim().isEmpty()
+                    ? "Chăm sóc thú cưng toàn diện" : email);
+        }
+        if (tvRoleBadge != null) {
+            if (isAdminMode) {
+                tvRoleBadge.setText("ADMIN");
+                tvRoleBadge.setBackgroundResource(R.drawable.bg_badge_indigo);
+                tvRoleBadge.setTextColor(ContextCompat.getColor(this, R.color.stitch_admin_badge_text));
+            } else {
+                tvRoleBadge.setText("Khách hàng");
+                tvRoleBadge.setBackgroundResource(R.drawable.bg_stitch_pill_secondary);
+                tvRoleBadge.setTextColor(ContextCompat.getColor(this, R.color.stitch_on_secondary_container));
+            }
         }
         if (ivAvatar != null) {
             String avatarUrl = sessionManager.getAvatarUrl();
@@ -201,89 +207,37 @@ public class MainActivity extends AppCompatActivity {
         View faq1 = findViewById(R.id.btnAiFaq1);
         if (faq1 != null && tvAiAnswerBox != null) {
             faq1.setOnClickListener(v -> tvAiAnswerBox.setText(
-                    "🤖 AI Bác Sĩ Thú Y:\nNôn dịch vàng có thể liên quan đến dạ dày hoặc dịch mật. "
+                    "AI Bác Sĩ Thú Y:\nNôn dịch vàng có thể liên quan đến dạ dày hoặc dịch mật. "
                             + "Hãy theo dõi bé và đưa bé đi khám nếu tình trạng kéo dài hoặc có dấu hiệu bất thường."));
         }
 
         View faq2 = findViewById(R.id.btnAiFaq2);
         if (faq2 != null && tvAiAnswerBox != null) {
             faq2.setOnClickListener(v -> tvAiAnswerBox.setText(
-                    "🤖 AI Bác Sĩ Thú Y:\nLịch tiêm phụ thuộc vào tuổi, loại vaccine và sức khỏe của thú cưng. "
+                    "AI Bác Sĩ Thú Y:\nLịch tiêm phụ thuộc vào tuổi, loại vaccine và sức khỏe của thú cưng. "
                             + "Bạn nên xác nhận lịch cụ thể với bác sĩ thú y."));
         }
     }
 
-    /** Thêm lối tắt lịch sử tiêm chủng vào drawer với thẻ nổi bật và tương phản ở cả Light/Dark Mode. */
     private void setupDrawerNavigationItems() {
-        ScrollView scrollView = findDrawerScrollView(drawerLayout);
-        if (scrollView == null || scrollView.getChildCount() == 0) return;
-
-        View firstChild = scrollView.getChildAt(0);
-        if (!(firstChild instanceof LinearLayout)) return;
-
-        LinearLayout drawerContent = (LinearLayout) firstChild;
-        View existingSection = drawerContent.findViewWithTag("vaccination_history_drawer_section");
-        if (existingSection != null) {
-            drawerContent.removeView(existingSection);
+        View btnHistory = findViewById(R.id.btnDrawerHistory);
+        if (btnHistory != null) {
+            btnHistory.setOnClickListener(v -> {
+                if (!sessionManager.isLoggedIn()) {
+                    openLoginPage();
+                    return;
+                }
+                drawerLayout.closeDrawer(GravityCompat.START);
+                v.postDelayed(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    getSupportFragmentManager()
+                            .beginTransaction()
+                            .replace(R.id.fragmentContainer, HistoryHubFragment.newInstance(isAdminMode))
+                            .addToBackStack("history_hub")
+                            .commit();
+                }, 180);
+            });
         }
-
-        boolean isDark = sessionManager != null && sessionManager.isDarkMode();
-
-        LinearLayout section = new LinearLayout(this);
-        section.setTag("vaccination_history_drawer_section");
-        section.setOrientation(LinearLayout.VERTICAL);
-        section.setPadding(dp(14), dp(14), dp(14), dp(0));
-
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(14), dp(12), dp(14), dp(12));
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(Color.parseColor(isDark ? "#1E293B" : "#FFFFFF"));
-        cardBg.setCornerRadius(dp(16));
-        cardBg.setStroke(dp(1), Color.parseColor("#3310B981"));
-        card.setBackground(cardBg);
-
-        TextView heading = new TextView(this);
-        heading.setText("📋 SỔ & LỊCH SỬ TIÊM CHỦNG");
-        heading.setTextColor(Color.parseColor("#10B981"));
-        heading.setTextSize(12);
-        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        heading.setPadding(dp(2), dp(0), dp(2), dp(8));
-        card.addView(heading);
-
-        TextView historyItem = new TextView(this);
-        historyItem.setTag("vaccination_history_drawer_item");
-        historyItem.setText("💉  Xem Lịch sử tiêm chủng   →");
-        historyItem.setTextColor(Color.parseColor(isDark ? "#ECFDF5" : "#065F46"));
-        historyItem.setTextSize(15);
-        historyItem.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        historyItem.setGravity(Gravity.CENTER_VERTICAL);
-        historyItem.setPadding(dp(14), dp(12), dp(14), dp(12));
-
-        GradientDrawable itemBg = new GradientDrawable();
-        itemBg.setColor(Color.parseColor(isDark ? "#064E3B" : "#ECFDF5"));
-        itemBg.setCornerRadius(dp(12));
-        itemBg.setStroke(dp(1), Color.parseColor("#10B981"));
-        historyItem.setBackground(itemBg);
-
-        historyItem.setOnClickListener(v -> {
-            if (!sessionManager.isLoggedIn()) {
-                openLoginPage();
-                return;
-            }
-            drawerLayout.closeDrawer(GravityCompat.START);
-            v.postDelayed(() -> getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragmentContainer, VaccineAlertFragment.newHistoryInstance())
-                    .addToBackStack("vaccination_history")
-                    .commit(), 180);
-        });
-        card.addView(historyItem);
-        section.addView(card);
-
-        // Header tài khoản là phần tử đầu tiên trong XML.
-        int insertIndex = Math.min(1, drawerContent.getChildCount());
-        drawerContent.addView(section, insertIndex);
     }
 
     private void setupDrawerCloseButton() {
@@ -308,30 +262,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    @Nullable
-    private ScrollView findDrawerScrollView(View view) {
-        if (view instanceof ScrollView) return (ScrollView) view;
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                ScrollView result = findDrawerScrollView(group.getChildAt(i));
-                if (result != null) return result;
-            }
-        }
-        return null;
-    }
-
-    private GradientDrawable makeSelectableBackground() {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.TRANSPARENT);
-        drawable.setCornerRadius(dp(10));
-        return drawable;
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
     @Override
     public void onBackPressed() {
         if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
@@ -340,45 +270,24 @@ public class MainActivity extends AppCompatActivity {
         }
         super.onBackPressed();
     }
+
     private void setupAiChatButton() {
         View btnOpenAiChat = findViewById(R.id.btnOpenAiChat);
-
-        if (btnOpenAiChat == null) {
-            Toast.makeText(
-                    this,
-                    "Không tìm thấy nút mở Chat AI!",
-                    Toast.LENGTH_LONG
-            ).show();
-            return;
-        }
+        if (btnOpenAiChat == null) return;
 
         btnOpenAiChat.setOnClickListener(v -> {
-
             if (!sessionManager.isLoggedIn()) {
                 openLoginPage();
                 return;
             }
-
-            // Đóng menu trước khi mở giao diện Chat AI
             drawerLayout.closeDrawer(GravityCompat.START);
-
-            // Chờ menu đóng rồi chuyển sang AiPetFragment
             v.postDelayed(() -> {
-
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-
+                if (isFinishing() || isDestroyed()) return;
                 getSupportFragmentManager()
                         .beginTransaction()
-                        .replace(
-                                R.id.fragmentContainer,
-                                new AiPetFragment(),
-                                "AI_PET_FRAGMENT"
-                        )
+                        .replace(R.id.fragmentContainer, new AiPetFragment(), "AI_PET_FRAGMENT")
                         .addToBackStack("ai_pet")
                         .commit();
-
             }, 200);
         });
     }

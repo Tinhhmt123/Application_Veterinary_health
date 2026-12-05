@@ -8,24 +8,29 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import com.example.healthy_pet.MainActivity;
 import com.example.healthy_pet.R;
 import com.example.healthy_pet.models.Pet;
 import com.example.healthy_pet.ui.auth.AccountFragment;
-import com.example.healthy_pet.ui.component.CurvedBottomNavView;
+import com.example.healthy_pet.ui.component.StitchBottomNavView;
 import com.example.healthy_pet.ui.map.ClinicBookingFragment;
 import com.example.healthy_pet.ui.medical.MedicalHistoryFragment;
 import com.example.healthy_pet.ui.pet.Manage_Pet_User;
 import com.example.healthy_pet.ui.pet.Pet_Detail_Admin_User;
 import com.example.healthy_pet.ui.vaccine.VaccineAlertFragment;
+import com.google.android.material.button.MaterialButton;
 import java.util.Arrays;
 import java.util.List;
 
 /**
  * Trang chính dành cho USER (gắn với page_user.xml)
- * Gồm 3 phần: Header (trên) + Content (userContentContainer ở giữa) + Footer cong (5 mục menu bên dưới)
+ * Gồm 3 phần chuẩn Stitch:
+ * 1. Top App Bar Deep Teal có nút thao tác góc phải đổi theo từng Tab
+ * 2. Content ở giữa (userContentContainer)
+ * 3. Thanh điều hướng dưới phẳng kiểu Stitch (5 mục)
  */
 public class Page_User extends Fragment {
 
@@ -36,8 +41,10 @@ public class Page_User extends Fragment {
     private View rootView;
     private View btnUserOpenDrawer;
     private View btnUserHeaderBack;
-    private CurvedBottomNavView footerUser;
+    private MaterialButton btnUserHeaderAction;
+    private StitchBottomNavView footerUser;
     private int selectedTabIndex = 0;
+    private int currentAlertCount = 0;
     private String currentTabSubtitle = "Cảnh báo y tế & Sổ tiêm chủng";
     private OnBackPressedCallback detailBackCallback;
 
@@ -48,6 +55,7 @@ public class Page_User extends Fragment {
         tvUserHeaderSubtitle = rootView.findViewById(R.id.tvUserHeaderSubtitle);
         btnUserOpenDrawer = rootView.findViewById(R.id.btnUserOpenDrawer);
         btnUserHeaderBack = rootView.findViewById(R.id.btnUserHeaderBack);
+        btnUserHeaderAction = rootView.findViewById(R.id.btnUserHeaderAction);
         footerUser = rootView.findViewById(R.id.footerUser);
 
         if (savedInstanceState != null) {
@@ -55,7 +63,6 @@ public class Page_User extends Fragment {
             currentTabSubtitle = savedInstanceState.getString(KEY_TAB_SUBTITLE, currentTabSubtitle);
         }
 
-        // 1. Header: Bấm icon 🐾 hoặc tiêu đề để mở Menu trượt bên trái; bấm ← khi đang xem trang con
         View.OnClickListener openDrawerListener = v -> {
             if (getChildFragmentManager().getBackStackEntryCount() > 0) return;
             if (requireActivity() instanceof MainActivity) {
@@ -70,6 +77,10 @@ public class Page_User extends Fragment {
             }
         });
 
+        if (btnUserHeaderAction != null) {
+            btnUserHeaderAction.setOnClickListener(v -> handleHeaderActionClick());
+        }
+
         detailBackCallback = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
@@ -82,13 +93,12 @@ public class Page_User extends Fragment {
 
         getChildFragmentManager().addOnBackStackChangedListener(this::syncHeaderAndFooterForBackStack);
 
-        // 2. Footer cong + Vòng tròn nổi (5 mục menu nét viền mảnh của User)
-        List<CurvedBottomNavView.NavItem> userNavItems = Arrays.asList(
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_alert_outline, "Cảnh báo"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_paw_outline, "Thú cưng"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_calendar_outline, "Đặt lịch"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_medical_outline, "Bệnh án"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_user_outline, "Tài khoản")
+        List<StitchBottomNavView.NavItem> userNavItems = Arrays.asList(
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_alert_outline, "Cảnh báo"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_paw_outline, "Thú cưng"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_calendar_outline, "Đặt lịch"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_medical_outline, "Bệnh án"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_user_outline, "Tài khoản")
         );
         footerUser.setupTabs(userNavItems, false, selectedTabIndex);
         footerUser.setOnTabSelectedListener(this::selectUserTab);
@@ -130,6 +140,108 @@ public class Page_User extends Fragment {
             default:
                 break;
         }
+        configureHeaderActionForTab(index);
+    }
+
+    /** Cập nhật số đếm thông báo chuông từ VaccineAlertFragment lên Header User. */
+    public void updateBellAlertCount(int count) {
+        currentAlertCount = Math.max(0, count);
+        if (selectedTabIndex == 0 && getChildFragmentManager().getBackStackEntryCount() == 0) {
+            configureHeaderActionForTab(0);
+        }
+    }
+
+    private void configureHeaderActionForTab(int index) {
+        if (btnUserHeaderAction == null || !isAdded()) return;
+        boolean inSubPage = getChildFragmentManager().getBackStackEntryCount() > 0;
+        if (inSubPage) {
+            btnUserHeaderAction.setVisibility(View.GONE);
+            return;
+        }
+        btnUserHeaderAction.setVisibility(View.VISIBLE);
+        int padCompact = dp(9);
+        int padPill = dp(12);
+
+        switch (index) {
+            case 0:
+                btnUserHeaderAction.setIconResource(R.drawable.ic_ms_bell);
+                btnUserHeaderAction.setText(String.valueOf(currentAlertCount));
+                btnUserHeaderAction.setIconPadding(dp(5));
+                btnUserHeaderAction.setPadding(padPill, 0, padPill, 0);
+                btnUserHeaderAction.setBackgroundTintList(ContextCompat.getColorStateList(
+                        requireContext(),
+                        currentAlertCount > 0 ? R.color.stitch_error_solid : R.color.stitch_header_user_action
+                ));
+                btnUserHeaderAction.setContentDescription("Thông báo cảnh báo tiêm chủng");
+                break;
+            case 1:
+                btnUserHeaderAction.setIconResource(R.drawable.ic_ms_add);
+                btnUserHeaderAction.setText("Thêm mới");
+                btnUserHeaderAction.setIconPadding(dp(4));
+                btnUserHeaderAction.setPadding(padPill, 0, padPill, 0);
+                btnUserHeaderAction.setBackgroundTintList(ContextCompat.getColorStateList(
+                        requireContext(), R.color.stitch_header_user_action));
+                btnUserHeaderAction.setContentDescription("Thêm thú cưng mới");
+                break;
+            case 2:
+                btnUserHeaderAction.setIconResource(R.drawable.ic_ms_map);
+                btnUserHeaderAction.setText("");
+                btnUserHeaderAction.setIconPadding(0);
+                btnUserHeaderAction.setPadding(padCompact, 0, padCompact, 0);
+                btnUserHeaderAction.setBackgroundTintList(ContextCompat.getColorStateList(
+                        requireContext(), R.color.stitch_header_user_action));
+                btnUserHeaderAction.setContentDescription("Xem toàn bộ ghim bản đồ");
+                break;
+            case 3:
+                btnUserHeaderAction.setIconResource(R.drawable.ic_ms_refresh);
+                btnUserHeaderAction.setText("");
+                btnUserHeaderAction.setIconPadding(0);
+                btnUserHeaderAction.setPadding(padCompact, 0, padCompact, 0);
+                btnUserHeaderAction.setBackgroundTintList(ContextCompat.getColorStateList(
+                        requireContext(), R.color.stitch_header_user_action));
+                btnUserHeaderAction.setContentDescription("Tải lại bệnh án");
+                break;
+            case 4:
+                btnUserHeaderAction.setVisibility(View.GONE);
+                break;
+            default:
+                btnUserHeaderAction.setVisibility(View.GONE);
+                break;
+        }
+    }
+
+    private void handleHeaderActionClick() {
+        if (!isAdded()) return;
+        Fragment center = getChildFragmentManager().findFragmentById(R.id.userContentContainer);
+        switch (selectedTabIndex) {
+            case 0:
+                if (center instanceof VaccineAlertFragment) {
+                    ((VaccineAlertFragment) center).openAlertDialogFromHeader();
+                }
+                break;
+            case 1:
+                if (center instanceof Manage_Pet_User) {
+                    ((Manage_Pet_User) center).openAddPetDialogFromHeader();
+                }
+                break;
+            case 2:
+                if (center instanceof ClinicBookingFragment) {
+                    ((ClinicBookingFragment) center).resetMapPinsFromHeader();
+                }
+                break;
+            case 3:
+                if (center instanceof MedicalHistoryFragment) {
+                    ((MedicalHistoryFragment) center).reloadFromHeader();
+                }
+                break;
+            case 4:
+                if (requireActivity() instanceof MainActivity) {
+                    ((MainActivity) requireActivity()).openDrawer();
+                }
+                break;
+            default:
+                break;
+        }
     }
 
     public void openPetDetailPage(@NonNull Pet pet) {
@@ -158,6 +270,7 @@ public class Page_User extends Fragment {
             footerUser.setSelectedIndex(2, true);
         }
         setCenterContent(new ClinicBookingFragment(), "Đặt lịch Khám/Spa & Bản đồ");
+        configureHeaderActionForTab(2);
     }
 
     private void syncHeaderAndFooterForBackStack() {
@@ -178,11 +291,9 @@ public class Page_User extends Fragment {
         if (!inSubPage && tvUserHeaderSubtitle != null) {
             tvUserHeaderSubtitle.setText(currentTabSubtitle);
         }
+        configureHeaderActionForTab(selectedTabIndex);
     }
 
-    /**
-     * Thay đổi nội dung phần Content nằm ở giữa (userContentContainer)
-     */
     private void setCenterContent(Fragment fragment, String subtitle) {
         if (getChildFragmentManager().getBackStackEntryCount() > 0) {
             getChildFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
@@ -195,5 +306,9 @@ public class Page_User extends Fragment {
                 .beginTransaction()
                 .replace(R.id.userContentContainer, fragment)
                 .commit();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

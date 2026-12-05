@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/stitch_surface"
     android:clipToPadding="false"
     android:fillViewport="true"
     android:padding="16dp">
@@ -15,11 +16,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="#3364748B">
+            app:cardBackgroundColor="@color/stitch_surface_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stitch_outline_variant"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -33,9 +34,9 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_badge_indigo"
                     android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
+                    android:paddingVertical="3dp"
                     android:text="QUẢN TRỊ HỆ THỐNG"
-                    android:textColor="@color/indigo_600"
+                    android:textColor="@color/stitch_admin_badge_text"
                     android:textSize="11sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -44,48 +45,50 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
+                    <ImageView
+                        android:id="@+id/ivModuleIcon"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_stethoscope_outline"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="@color/stitch_primary" />
+
                     <TextView
                         android:id="@+id/tvModuleTitle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="10dp"
                         android:text="Tiêu đề chuyên mục"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="18sp"
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="16.5sp"
                         android:textStyle="bold"
-                        app:layout_constrainedWidth="true"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/btnModuleInfo"
-                        app:layout_constraintHorizontal_bias="0"
-                        app:layout_constraintHorizontal_chainStyle="packed"
-                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/ivModuleIcon"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
                         android:id="@+id/btnModuleInfo"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_marginStart="7dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="!"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="@id/tvModuleTitle"
+                        android:text="i"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/tvModuleTitle"
-                        app:layout_constraintTop_toTopOf="@id/tvModuleTitle" />
+                        app:layout_constraintTop_toTopOf="parent" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <TextView
                     android:id="@+id/tvModuleDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:lineSpacingExtra="3dp"
                     android:text="Theo dõi và quản lý thông tin hoạt động."
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="13.5sp"
                     android:visibility="gone" />
 
                 <TextView
@@ -96,19 +99,19 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModuleAction"
+                    style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="46dp"
                     android:layout_marginTop="14dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:minHeight="48dp"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="12dp"
+                    android:letterSpacing="0"
                     android:text="Thực hiện"
                     android:textAllCaps="false"
+                    android:textColor="@color/stitch_on_primary_solid"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/indigo_600"
+                    app:backgroundTint="@color/stitch_primary_solid"
                     app:cornerRadius="12dp" />
 
             </LinearLayout>

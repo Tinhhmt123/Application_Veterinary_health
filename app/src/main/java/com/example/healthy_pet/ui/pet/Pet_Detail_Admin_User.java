@@ -218,18 +218,18 @@ public class Pet_Detail_Admin_User extends Fragment {
         // MÀU GIAO DIỆN THEO ROLE
         // =========================
 
-        int roleColor = ContextCompat.getColor(
+        int bannerColor = ContextCompat.getColor(
                 requireContext(),
-                isAdminMode ? R.color.indigo_600 : R.color.emerald_600
+                isAdminMode ? R.color.stitch_header_admin : R.color.stitch_primary_container
         );
 
         if (viewBanner != null) {
-            viewBanner.setBackgroundColor(roleColor);
+            viewBanner.setBackgroundColor(bannerColor);
         }
 
         if (btnBooking != null) {
             btnBooking.setBackgroundTintList(
-                    ColorStateList.valueOf(roleColor)
+                    ContextCompat.getColorStateList(requireContext(), R.color.stitch_primary_solid)
             );
 
             btnBooking.setOnClickListener(
@@ -398,11 +398,18 @@ public class Pet_Detail_Admin_User extends Fragment {
             background.setColor(
                     ContextCompat.getColor(
                             requireContext(),
-                            R.color.slate_50
+                            R.color.stitch_surface_low
+                    )
+            );
+            background.setStroke(
+                    dp(1),
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.stitch_outline_variant
                     )
             );
 
-            background.setCornerRadius(dp(10));
+            background.setCornerRadius(dp(12));
 
             card.setBackground(background);
 
@@ -431,7 +438,7 @@ public class Pet_Detail_Admin_User extends Fragment {
             title.setTextColor(
                     ContextCompat.getColor(
                             requireContext(),
-                            R.color.slate_800
+                            R.color.stitch_on_surface
                     )
             );
 
@@ -454,7 +461,7 @@ public class Pet_Detail_Admin_User extends Fragment {
             dates.setTextColor(
                     ContextCompat.getColor(
                             requireContext(),
-                            R.color.slate_500
+                            R.color.stitch_on_surface_variant
                     )
             );
 
@@ -473,6 +480,9 @@ public class Pet_Detail_Admin_User extends Fragment {
 
                 MaterialButton btnDelete =
                         createDetailVaccinationButton("Xóa");
+                btnDelete.setBackgroundTintList(
+                        ContextCompat.getColorStateList(requireContext(), R.color.stitch_error_solid)
+                );
 
                 // Hai nút chia đều chiều rộng, có khoảng cách thật 14dp.
                 LinearLayout.LayoutParams editParams =
@@ -519,7 +529,7 @@ public class Pet_Detail_Admin_User extends Fragment {
                     TextView stampStatus = new TextView(requireContext());
                     stampStatus.setText("Đã có ảnh dấu mộc. Bạn có thể tải ảnh mới để thay thế.");
                     stampStatus.setTextSize(12);
-                    stampStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.slate_600));
+                    stampStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.stitch_on_surface_variant));
                     LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT
@@ -530,13 +540,13 @@ public class Pet_Detail_Admin_User extends Fragment {
 
                 MaterialButton btnUploadStamp = new MaterialButton(requireContext());
                 btnUploadStamp.setText(TextUtils.isEmpty(record.getStampImageUrl())
-                        ? "📷 Tải ảnh dấu mộc"
-                        : "📷 Thay ảnh dấu mộc");
+                        ? "Tải ảnh dấu mộc"
+                        : "Thay ảnh dấu mộc");
                 btnUploadStamp.setAllCaps(false);
                 btnUploadStamp.setTextSize(13);
-                btnUploadStamp.setCornerRadius(dp(10));
-                btnUploadStamp.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#059669")));
-                btnUploadStamp.setTextColor(Color.WHITE);
+                btnUploadStamp.setCornerRadius(dp(12));
+                btnUploadStamp.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.stitch_primary_solid));
+                btnUploadStamp.setTextColor(ContextCompat.getColor(requireContext(), R.color.stitch_on_primary_solid));
                 btnUploadStamp.setInsetTop(0);
                 btnUploadStamp.setInsetBottom(0);
                 btnUploadStamp.setMinHeight(dp(40));
@@ -571,13 +581,13 @@ public class Pet_Detail_Admin_User extends Fragment {
         MaterialButton button = new MaterialButton(requireContext());
 
         button.setText(text);
-        button.setTextSize(14);
-        button.setTextColor(Color.WHITE);
+        button.setTextSize(13.5f);
+        button.setTextColor(ContextCompat.getColor(requireContext(), R.color.stitch_on_primary_solid));
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setAllCaps(false);
-        button.setCornerRadius(dp(10));
+        button.setCornerRadius(dp(12));
         button.setBackgroundTintList(
-                ColorStateList.valueOf(Color.parseColor("#059669"))
+                ContextCompat.getColorStateList(requireContext(), R.color.stitch_primary_solid)
         );
 
         // Tương thích với MaterialButton: chỉ dùng inset trên/dưới.
@@ -1234,7 +1244,7 @@ public class Pet_Detail_Admin_User extends Fragment {
                 bg.setColor(
                         ContextCompat.getColor(
                                 context,
-                                R.color.emerald_50
+                                R.color.stitch_secondary_container
                         )
                 );
 
@@ -1242,7 +1252,7 @@ public class Pet_Detail_Admin_User extends Fragment {
                         Math.round(1 * density),
                         ContextCompat.getColor(
                                 context,
-                                R.color.emerald_500
+                                R.color.stitch_primary
                         )
                 );
 
@@ -1251,7 +1261,14 @@ public class Pet_Detail_Admin_User extends Fragment {
                 bg.setColor(
                         ContextCompat.getColor(
                                 context,
-                                R.color.slate_100
+                                R.color.stitch_surface_low
+                        )
+                );
+                bg.setStroke(
+                        Math.round(1 * density),
+                        ContextCompat.getColor(
+                                context,
+                                R.color.stitch_outline_variant
                         )
                 );
             }
@@ -1290,8 +1307,8 @@ public class Pet_Detail_Admin_User extends Fragment {
                     ContextCompat.getColor(
                             context,
                             isLatest
-                                    ? R.color.emerald_700
-                                    : R.color.slate_800
+                                    ? R.color.stitch_on_secondary_container
+                                    : R.color.stitch_on_surface
                     )
             );
 
@@ -1308,7 +1325,7 @@ public class Pet_Detail_Admin_User extends Fragment {
                 tvNote.setTextColor(
                         ContextCompat.getColor(
                                 context,
-                                R.color.slate_500
+                                R.color.stitch_on_surface_variant
                         )
                 );
 
@@ -1332,7 +1349,9 @@ public class Pet_Detail_Admin_User extends Fragment {
             tvWeight.setTextColor(
                     ContextCompat.getColor(
                             context,
-                            R.color.emerald_700
+                            isLatest
+                                    ? R.color.stitch_on_secondary_container
+                                    : R.color.stitch_primary
                     )
             );
 
@@ -1377,7 +1396,7 @@ public class Pet_Detail_Admin_User extends Fragment {
             tvWeightTrend.setText(
                     String.format(
                             Locale.US,
-                            "⚖️ 1 mốc cân: %.1f kg",
+                            "1 mốc cân: %.1f kg",
                             latest
                     )
             );
@@ -1389,7 +1408,7 @@ public class Pet_Detail_Admin_User extends Fragment {
             tvWeightTrend.setTextColor(
                     ContextCompat.getColor(
                             context,
-                            R.color.slate_800
+                            R.color.stitch_on_surface_variant
                     )
             );
 
@@ -1398,20 +1417,20 @@ public class Pet_Detail_Admin_User extends Fragment {
             tvWeightTrend.setText(
                     String.format(
                             Locale.US,
-                            "📈 +%.1f kg so với lần đầu • %d mốc cân",
+                            "+%.1f kg so với lần đầu • %d mốc cân",
                             diff,
                             logs.size()
                     )
             );
 
             tvWeightTrend.setBackgroundResource(
-                    R.drawable.bg_pet_weight_badge
+                    R.drawable.bg_stitch_pill_secondary
             );
 
             tvWeightTrend.setTextColor(
                     ContextCompat.getColor(
                             context,
-                            R.color.emerald_700
+                            R.color.stitch_on_secondary_container
                     )
             );
 
@@ -1420,20 +1439,20 @@ public class Pet_Detail_Admin_User extends Fragment {
             tvWeightTrend.setText(
                     String.format(
                             Locale.US,
-                            "📉 %.1f kg so với lần đầu • %d mốc cân",
+                            "%.1f kg so với lần đầu • %d mốc cân",
                             diff,
                             logs.size()
                     )
             );
 
             tvWeightTrend.setBackgroundResource(
-                    R.drawable.bg_badge_red
+                    R.drawable.bg_stitch_pill_error
             );
 
             tvWeightTrend.setTextColor(
                     ContextCompat.getColor(
                             context,
-                            R.color.red_600
+                            R.color.stitch_on_error_container
                     )
             );
 
@@ -1442,20 +1461,20 @@ public class Pet_Detail_Admin_User extends Fragment {
             tvWeightTrend.setText(
                     String.format(
                             Locale.US,
-                            "⚖️ Ổn định %.1f kg • %d mốc cân",
+                            "Ổn định %.1f kg • %d mốc cân",
                             latest,
                             logs.size()
                     )
             );
 
             tvWeightTrend.setBackgroundResource(
-                    R.drawable.bg_badge_indigo
+                    R.drawable.bg_stitch_pill_secondary
             );
 
             tvWeightTrend.setTextColor(
                     ContextCompat.getColor(
                             context,
-                            R.color.indigo_600
+                            R.color.stitch_on_secondary_container
                     )
             );
         }

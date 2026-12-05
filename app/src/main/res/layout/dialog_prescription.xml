@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="16dp">
+    android:background="@color/stitch_surface_card"
+    android:padding="18dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,115 +15,162 @@
             android:id="@+id/tvHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🩺 Nhập kết quả khám &amp; Đơn thuốc:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="15sp"
+            android:background="@drawable/bg_stitch_pill_secondary"
+            android:lineSpacingExtra="2dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:text="Nhập kết quả khám &amp; Đơn thuốc"
+            android:textColor="@color/stitch_on_secondary_container"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <!-- 1. Symptoms -->
-        <TextView
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="1. Triệu chứng ghi nhận:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="14dp"
+            android:hint="1. Triệu chứng ghi nhận"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
-        <EditText
-            android:id="@+id/etSymptoms"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:hint="Nhập triệu chứng..."
-            android:inputType="textMultiLine"
-            android:textSize="14sp" />
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etSymptoms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13.5sp" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- 2. Diagnosis -->
-        <TextView
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="2. Chẩn đoán của Bác sĩ:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:hint="2. Chẩn đoán của Bác sĩ"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
-        <EditText
-            android:id="@+id/etDiagnosis"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:hint="Ví dụ: Viêm ống tai ngoài do nấm"
-            android:inputType="textMultiLine"
-            android:textSize="14sp" />
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etDiagnosis"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13.5sp" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- 3. Prescription -->
-        <TextView
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="3. Đơn thuốc &amp; Hướng dẫn điều trị:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:hint="3. Đơn thuốc &amp; Hướng dẫn điều trị"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
-        <EditText
-            android:id="@+id/etPrescription"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:hint="Ví dụ: Thuốc Oridermyl 10g (2 lần/ngày)"
-            android:inputType="textMultiLine"
-            android:textSize="14sp" />
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etPrescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13.5sp" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- 4. Total Cost -->
-        <TextView
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="4. Viện phí khám chữa bệnh (VNĐ):"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:hint="4. Viện phí khám chữa bệnh (VNĐ)"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
-        <EditText
-            android:id="@+id/etCost"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:hint="Nhập số tiền (VNĐ), ví dụ: 350000"
-            android:inputType="number"
-            android:textSize="14sp" />
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etCost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:singleLine="true"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- 5. Optional Prescription Image Picker -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="5. Ảnh chụp đơn thuốc (Tùy chọn):"
-            android:textColor="?android:attr/textColorPrimary"
+            android:layout_marginTop="12dp"
+            android:text="5. Ảnh chụp đơn thuốc (Tùy chọn)"
+            android:textColor="@color/stitch_on_surface"
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <ImageView
-            android:id="@+id/ivPrescriptionPreview"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="150dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:contentDescription="Xem trước ảnh đơn thuốc"
-            android:scaleType="centerCrop"
-            android:visibility="gone" />
+            app:cardBackgroundColor="@color/stitch_surface_low"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stitch_outline_variant"
+            app:strokeWidth="1dp">
+
+            <ImageView
+                android:id="@+id/ivPrescriptionPreview"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:contentDescription="Xem trước ảnh đơn thuốc"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPickPrescriptionImage"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="📷 Chọn ảnh đơn thuốc từ máy (Không bắt buộc)"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:text="Chọn ảnh đơn thuốc từ máy (Không bắt buộc)"
             android:textAllCaps="false"
-            android:textSize="13sp" />
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_ms_camera"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconSize="17dp"
+            app:iconTint="@color/stitch_primary"
+            app:strokeColor="@color/stitch_primary" />
 
         <EditText
             android:id="@+id/etImageUrl"

@@ -3,24 +3,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/stitch_surface"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
-    <!-- Thanh tìm kiếm khách hàng -->
+    <!-- Thanh tìm kiếm & lọc khách hàng chuẩn adminquanlykhachhang_update2.html -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="2dp"
-        app:strokeColor="#3364748B"
+        app:cardBackgroundColor="@color/stitch_surface_card"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/stitch_outline_variant"
         app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:padding="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -34,10 +35,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:hint="Tìm theo tên, email hoặc SĐT..."
-                    app:boxCornerRadiusBottomEnd="18dp"
-                    app:boxCornerRadiusBottomStart="18dp"
-                    app:boxCornerRadiusTopEnd="18dp"
-                    app:boxCornerRadiusTopStart="18dp">
+                    app:boxBackgroundColor="@color/stitch_surface_low"
+                    app:boxCornerRadiusBottomEnd="22dp"
+                    app:boxCornerRadiusBottomStart="22dp"
+                    app:boxCornerRadiusTopEnd="22dp"
+                    app:boxCornerRadiusTopStart="22dp"
+                    app:boxStrokeColor="@color/stitch_primary"
+                    app:startIconDrawable="@drawable/ic_ms_search"
+                    app:startIconTint="@color/stitch_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etSearchUserKeyword"
@@ -46,37 +51,38 @@
                         android:imeOptions="actionSearch"
                         android:inputType="text"
                         android:minHeight="0dp"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="8dp"
+                        android:paddingTop="10dp"
+                        android:paddingBottom="10dp"
                         android:singleLine="true"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="13sp" />
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="13.5sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSearchUser"
+                    style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_marginStart="8dp"
-                    android:layout_marginTop="4dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:minWidth="64dp"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp"
+                    android:letterSpacing="0"
+                    android:minWidth="62dp"
+                    android:paddingHorizontal="14dp"
                     android:text="Tìm"
                     android:textAllCaps="false"
+                    android:textColor="@color/stitch_on_primary_solid"
                     android:textSize="13sp"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/indigo_600"
-                    app:cornerRadius="19dp" />
+                    app:backgroundTint="@color/stitch_primary_solid"
+                    app:cornerRadius="20dp" />
             </LinearLayout>
 
-            <!-- Hàng nút lọc nhanh theo trạng thái hoạt động -->
+            <!-- Hàng nút lọc trạng thái chuẩn Stitch Pill -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
@@ -84,8 +90,8 @@
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="34dp"
-                    android:layout_marginEnd="3dp"
-                    android:layout_weight="0.85"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="0.92"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:insetTop="0dp"
@@ -94,13 +100,12 @@
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingStart="4dp"
-                    android:paddingTop="0dp"
-                    android:paddingEnd="4dp"
-                    android:paddingBottom="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="0dp"
                     android:text="Tất cả"
                     android:textAllCaps="false"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
                     app:cornerRadius="17dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -109,7 +114,7 @@
                     android:layout_width="0dp"
                     android:layout_height="34dp"
                     android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1.5"
+                    android:layout_weight="1.38"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:insetTop="0dp"
@@ -118,13 +123,12 @@
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingStart="4dp"
-                    android:paddingTop="0dp"
-                    android:paddingEnd="4dp"
-                    android:paddingBottom="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="0dp"
                     android:text="Đang hoạt động"
                     android:textAllCaps="false"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
                     app:cornerRadius="17dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -132,8 +136,8 @@
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="34dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_weight="0.9"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="0.95"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:insetTop="0dp"
@@ -142,28 +146,43 @@
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingStart="4dp"
-                    android:paddingTop="0dp"
-                    android:paddingEnd="4dp"
-                    android:paddingBottom="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="0dp"
                     android:text="Đã khóa"
                     android:textAllCaps="false"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
                     app:cornerRadius="17dp" />
             </LinearLayout>
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <TextView
-        android:id="@+id/tvAdminUsersCount"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="👥 Danh sách khách hàng (0)"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_nav_users_outline"
+            app:tint="@color/stitch_primary" />
+
+        <TextView
+            android:id="@+id/tvAdminUsersCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="Danh sách khách hàng (0)"
+            android:textColor="@color/stitch_on_surface_variant"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progressBarAdminUsers"
@@ -178,11 +197,13 @@
         android:id="@+id/tvEmptyAdminUsers"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_stitch_dashed_box"
         android:gravity="center"
+        android:padding="20dp"
         android:text="Không tìm thấy khách hàng nào phù hợp"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="14sp"
+        android:textColor="@color/stitch_on_surface_variant"
+        android:textSize="13.5sp"
         android:visibility="gone" />
 
     <!-- Danh sách khách hàng -->

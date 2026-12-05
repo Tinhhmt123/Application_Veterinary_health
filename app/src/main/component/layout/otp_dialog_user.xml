@@ -3,33 +3,66 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@color/stitch_surface_card"
     android:orientation="vertical"
     android:padding="22dp">
 
-    <TextView
-        android:id="@+id/tvOtpDialogTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Kích hoạt tài khoản"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="19sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvOtpDialogSubtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Nhập mã OTP 6 số đã gửi qua email của bạn"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="13sp" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            app:cardBackgroundColor="@color/stitch_secondary_container"
+            app:cardCornerRadius="21dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lock_24"
+                app:tint="@color/stitch_on_secondary_container" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvOtpDialogTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Kích hoạt tài khoản"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvOtpDialogSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Nhập mã OTP 6 số đã gửi qua email của bạn"
+                android:textColor="@color/stitch_on_surface_variant"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progressBarOtpDialog"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:indeterminate="true"
         android:visibility="gone" />
 
@@ -40,19 +73,29 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:hint="Email nhận mã OTP"
+        app:boxBackgroundColor="@color/stitch_surface_low"
         app:boxCornerRadiusBottomEnd="14dp"
         app:boxCornerRadiusBottomStart="14dp"
         app:boxCornerRadiusTopEnd="14dp"
         app:boxCornerRadiusTopStart="14dp"
+        app:boxStrokeColor="@color/stitch_primary"
+        app:boxStrokeErrorColor="@color/stitch_error"
+        app:errorEnabled="true"
+        app:errorIconDrawable="@null"
+        app:errorTextAppearance="@style/StitchErrorTextAppearance"
+        app:errorTextColor="@color/stitch_error"
+        app:helperText=" "
+        app:helperTextEnabled="true"
+        app:helperTextTextAppearance="@style/StitchErrorTextAppearance"
         app:startIconDrawable="@drawable/ic_email_24"
-        app:startIconTint="@color/emerald_600">
+        app:startIconTint="@color/stitch_primary">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etOtpEmail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="textEmailAddress"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:textColor="@color/stitch_on_surface" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -60,23 +103,34 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="2dp"
         android:hint="Mã xác thực OTP (6 chữ số)"
+        app:boxBackgroundColor="@color/stitch_surface_low"
         app:boxCornerRadiusBottomEnd="14dp"
         app:boxCornerRadiusBottomStart="14dp"
         app:boxCornerRadiusTopEnd="14dp"
         app:boxCornerRadiusTopStart="14dp"
+        app:boxStrokeColor="@color/stitch_primary"
+        app:boxStrokeErrorColor="@color/stitch_error"
+        app:errorEnabled="true"
+        app:errorIconDrawable="@null"
+        app:errorTextAppearance="@style/StitchErrorTextAppearance"
+        app:errorTextColor="@color/stitch_error"
+        app:helperText=" "
+        app:helperTextEnabled="true"
+        app:helperTextTextAppearance="@style/StitchErrorTextAppearance"
         app:startIconDrawable="@drawable/ic_lock_24"
-        app:startIconTint="@color/emerald_600">
+        app:startIconTint="@color/stitch_primary">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etOtpCode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="number"
-            android:letterSpacing="0.2"
+            android:letterSpacing="0.22"
             android:maxLength="6"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:textColor="@color/stitch_on_surface"
+            android:textStyle="bold" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -84,38 +138,52 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="2dp"
         android:hint="Mật khẩu mới (tối thiểu 6 ký tự)"
         android:visibility="gone"
+        app:boxBackgroundColor="@color/stitch_surface_low"
         app:boxCornerRadiusBottomEnd="14dp"
         app:boxCornerRadiusBottomStart="14dp"
         app:boxCornerRadiusTopEnd="14dp"
         app:boxCornerRadiusTopStart="14dp"
+        app:boxStrokeColor="@color/stitch_primary"
+        app:boxStrokeErrorColor="@color/stitch_error"
         app:endIconMode="password_toggle"
+        app:endIconTint="@color/stitch_on_surface_variant"
+        app:errorEnabled="true"
+        app:errorIconDrawable="@null"
+        app:errorTextAppearance="@style/StitchErrorTextAppearance"
+        app:errorTextColor="@color/stitch_error"
+        app:helperText=" "
+        app:helperTextEnabled="true"
+        app:helperTextTextAppearance="@style/StitchErrorTextAppearance"
         app:startIconDrawable="@drawable/ic_lock_24"
-        app:startIconTint="@color/emerald_600">
+        app:startIconTint="@color/stitch_primary">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etOtpNewPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="textPassword"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:textColor="@color/stitch_on_surface" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnOtpPrimaryAction"
+        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="46dp"
         android:layout_marginTop="16dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:letterSpacing="0"
-        android:paddingVertical="11dp"
         android:text="Xác nhận kích hoạt"
         android:textAllCaps="false"
+        android:textColor="@color/stitch_on_primary_solid"
         android:textSize="15sp"
         android:textStyle="bold"
-        app:backgroundTint="@color/emerald_600"
-        app:cornerRadius="20dp" />
+        app:backgroundTint="@color/stitch_primary_solid"
+        app:cornerRadius="14dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -132,7 +200,8 @@
             android:letterSpacing="0"
             android:text="Gửi lại mã OTP"
             android:textAllCaps="false"
-            android:textColor="@color/emerald_600" />
+            android:textColor="@color/stitch_primary"
+            android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOtpCancel"
@@ -141,7 +210,8 @@
             android:layout_height="wrap_content"
             android:letterSpacing="0"
             android:text="Đóng"
-            android:textAllCaps="false" />
+            android:textAllCaps="false"
+            android:textColor="@color/stitch_on_surface_variant" />
     </LinearLayout>
 
 </LinearLayout>

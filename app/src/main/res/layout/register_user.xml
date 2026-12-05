@@ -3,8 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/stitch_surface"
     android:fillViewport="true"
-    android:padding="20dp">
+    android:padding="18dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,10 +16,10 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="3dp"
-            app:strokeColor="#3364748B"
+            app:cardBackgroundColor="@color/stitch_surface_card"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stitch_outline_variant"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -29,21 +30,34 @@
                 android:padding="22dp">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    app:cardBackgroundColor="@color/emerald_100"
-                    app:cardCornerRadius="28dp"
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    app:cardBackgroundColor="@color/stitch_secondary_container"
+                    app:cardCornerRadius="29dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/emerald_500"
-                    app:strokeWidth="1.5dp">
+                    app:strokeWidth="0dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="🐾"
-                        android:textSize="24sp" />
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_paw_outline"
+                        app:tint="@color/stitch_on_secondary_container" />
                 </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_stitch_pill_secondary"
+                    android:letterSpacing="0.06"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="3dp"
+                    android:text="HEALTHY PET"
+                    android:textColor="@color/stitch_on_secondary_container"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvRegisterTitle"
@@ -51,8 +65,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="Tạo tài khoản mới"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="21sp"
+                    android:textColor="@color/stitch_on_surface"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -60,10 +74,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:gravity="center"
                     android:text="Điền thông tin cá nhân để bắt đầu sử dụng Healthy Pet"
-                    android:textAlignment="center"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="13sp" />
+                    android:textColor="@color/stitch_on_surface_variant"
+                    android:textSize="13.5sp" />
 
                 <ProgressBar
                     android:id="@+id/progressBarRegister"
@@ -79,21 +93,32 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="14dp"
                     android:hint="Họ và tên (*)"
-                    app:boxCornerRadiusBottomEnd="16dp"
-                    app:boxCornerRadiusBottomStart="16dp"
-                    app:boxCornerRadiusTopEnd="16dp"
-                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxBackgroundColor="@color/stitch_surface_low"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/stitch_primary"
+                    app:boxStrokeErrorColor="@color/stitch_error"
+                    app:errorEnabled="true"
+                    app:errorIconDrawable="@null"
+                    app:errorTextAppearance="@style/StitchErrorTextAppearance"
+                    app:errorTextColor="@color/stitch_error"
+                    app:helperText=" "
+                    app:helperTextEnabled="true"
+                    app:helperTextTextAppearance="@style/StitchErrorTextAppearance"
                     app:startIconDrawable="@drawable/ic_person_24"
-                    app:startIconTint="@color/emerald_600">
+                    app:startIconTint="@color/stitch_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRegisterFullName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textPersonName"
-                        android:textColor="?android:attr/textColorPrimary" />
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="14.5sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -101,21 +126,32 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="2dp"
                     android:hint="Email (*)"
-                    app:boxCornerRadiusBottomEnd="16dp"
-                    app:boxCornerRadiusBottomStart="16dp"
-                    app:boxCornerRadiusTopEnd="16dp"
-                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxBackgroundColor="@color/stitch_surface_low"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/stitch_primary"
+                    app:boxStrokeErrorColor="@color/stitch_error"
+                    app:errorEnabled="true"
+                    app:errorIconDrawable="@null"
+                    app:errorTextAppearance="@style/StitchErrorTextAppearance"
+                    app:errorTextColor="@color/stitch_error"
+                    app:helperText=" "
+                    app:helperTextEnabled="true"
+                    app:helperTextTextAppearance="@style/StitchErrorTextAppearance"
                     app:startIconDrawable="@drawable/ic_email_24"
-                    app:startIconTint="@color/emerald_600">
+                    app:startIconTint="@color/stitch_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRegisterEmail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textEmailAddress"
-                        android:textColor="?android:attr/textColorPrimary" />
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="14.5sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -123,21 +159,32 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="2dp"
                     android:hint="Số điện thoại"
-                    app:boxCornerRadiusBottomEnd="16dp"
-                    app:boxCornerRadiusBottomStart="16dp"
-                    app:boxCornerRadiusTopEnd="16dp"
-                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxBackgroundColor="@color/stitch_surface_low"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/stitch_primary"
+                    app:boxStrokeErrorColor="@color/stitch_error"
+                    app:errorEnabled="true"
+                    app:errorIconDrawable="@null"
+                    app:errorTextAppearance="@style/StitchErrorTextAppearance"
+                    app:errorTextColor="@color/stitch_error"
+                    app:helperText=" "
+                    app:helperTextEnabled="true"
+                    app:helperTextTextAppearance="@style/StitchErrorTextAppearance"
                     app:startIconDrawable="@drawable/ic_phone_24"
-                    app:startIconTint="@color/emerald_600">
+                    app:startIconTint="@color/stitch_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRegisterPhone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="phone"
-                        android:textColor="?android:attr/textColorPrimary" />
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="14.5sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -145,48 +192,65 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="2dp"
                     android:hint="Mật khẩu (tối thiểu 6 ký tự) (*)"
-                    app:boxCornerRadiusBottomEnd="16dp"
-                    app:boxCornerRadiusBottomStart="16dp"
-                    app:boxCornerRadiusTopEnd="16dp"
-                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxBackgroundColor="@color/stitch_surface_low"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/stitch_primary"
+                    app:boxStrokeErrorColor="@color/stitch_error"
                     app:endIconMode="password_toggle"
+                    app:endIconTint="@color/stitch_on_surface_variant"
+                    app:errorEnabled="true"
+                    app:errorIconDrawable="@null"
+                    app:errorTextAppearance="@style/StitchErrorTextAppearance"
+                    app:errorTextColor="@color/stitch_error"
+                    app:helperText=" "
+                    app:helperTextEnabled="true"
+                    app:helperTextTextAppearance="@style/StitchErrorTextAppearance"
                     app:startIconDrawable="@drawable/ic_lock_24"
-                    app:startIconTint="@color/emerald_600">
+                    app:startIconTint="@color/stitch_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRegisterPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textPassword"
-                        android:textColor="?android:attr/textColorPrimary" />
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="14.5sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRegisterSubmit"
+                    style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
                     android:layout_marginTop="18dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:letterSpacing="0"
-                    android:paddingVertical="12dp"
                     android:text="Đăng ký tài khoản"
                     android:textAllCaps="false"
-                    android:textSize="16sp"
+                    android:textColor="@color/stitch_on_primary_solid"
+                    android:textSize="15.5sp"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/emerald_600"
-                    app:cornerRadius="22dp" />
+                    app:backgroundTint="@color/stitch_primary_solid"
+                    app:cornerRadius="14dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBackToLogin"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:letterSpacing="0"
                     android:text="Đã có tài khoản? Quay lại Đăng nhập"
                     android:textAllCaps="false"
-                    android:textColor="@color/emerald_600" />
+                    android:textColor="@color/stitch_primary"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

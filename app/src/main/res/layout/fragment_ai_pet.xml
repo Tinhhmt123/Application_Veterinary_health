@@ -3,65 +3,179 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F5F7FA">
+    android:background="@color/stitch_surface"
+    android:orientation="vertical">
 
-    <!-- Tiêu đề + Nút chú thích (!) -->
+    <!-- Top App Bar Chat AI Thú Y chuẩn chataithuy_update2.html -->
     <LinearLayout
+        android:id="@+id/headerAiPet"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="18dp"
-        android:background="#FFFFFF">
+        android:layout_height="64dp"
+        android:background="@color/stitch_header_user"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnAiBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            app:cardBackgroundColor="@color/stitch_header_user_action"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#33FFFFFF"
+            app:strokeWidth="1dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="Quay lại"
+                android:src="@drawable/ic_ms_arrow_back"
+                app:tint="@color/white" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="10dp"
+            app:cardBackgroundColor="@color/stitch_secondary_container"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_ms_smart_toy"
+                app:tint="@color/stitch_on_secondary_container" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvAiPetTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="AI Thú Y 🐾"
-                android:textColor="#243447"
-                android:textSize="22sp"
-                android:textStyle="bold"
-                app:layout_constrainedWidth="true"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnInfoAiPet"
-                app:layout_constraintHorizontal_bias="0"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                android:text="AI Thú Y"
+                android:textColor="@color/white"
+                android:textSize="17sp"
+                android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/btnInfoAiPet"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="!"
-                android:textSize="12.5sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="@id/tvAiPetTitle"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/tvAiPetTitle"
-                app:layout_constraintTop_toTopOf="@id/tvAiPetTitle" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Tư vấn sức khỏe &amp; sơ cứu nhanh"
+                android:textColor="@color/stitch_header_user_sub"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnInfoAiPet"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="i" />
 
         <TextView
             android:id="@+id/tvAiPetDesc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:text="Trợ lý chăm sóc sức khỏe thú cưng: giải đáp triệu chứng ban đầu, chế độ dinh dưỡng và lịch tiêm phòng."
-            android:textColor="#718096"
-            android:textSize="13sp"
             android:visibility="gone" />
-
     </LinearLayout>
+
+    <!-- Dải chip gợi ý câu hỏi nhanh chuẩn Stitch -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/stitch_surface"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="4dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAiSuggest1"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:minHeight="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Chó bỏ ăn, mệt mỏi?"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/stitch_surface_card"
+                app:cornerRadius="17dp"
+                app:strokeColor="@color/stitch_outline_variant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAiSuggest2"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:minHeight="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Lịch tiêm mèo con?"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/stitch_surface_card"
+                app:cornerRadius="17dp"
+                app:strokeColor="@color/stitch_outline_variant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAiSuggest3"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:minHeight="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Khẩu phần ăn chuẩn?"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/stitch_surface_card"
+                app:cornerRadius="17dp"
+                app:strokeColor="@color/stitch_outline_variant" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <!-- Khu vực tin nhắn -->
     <ScrollView
@@ -69,10 +183,12 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true"
-        android:padding="8dp"
         android:clipToPadding="false"
-        android:contentDescription="Danh sách tin nhắn trò chuyện với AI Thú Y">
+        android:contentDescription="Danh sách tin nhắn trò chuyện với AI Thú Y"
+        android:fillViewport="true"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:id="@+id/messageContainer"
@@ -83,40 +199,56 @@
 
     </ScrollView>
 
-    <!-- Khu vực nhập tin nhắn -->
+    <!-- Khu vực nhập tin nhắn dạng Pill chuẩn Stitch -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:background="@color/stitch_surface_card"
         android:gravity="center_vertical"
-        android:padding="12dp"
-        android:background="#FFFFFF">
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
 
         <EditText
             android:id="@+id/edtMessage"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="46dp"
             android:layout_weight="1"
             android:background="@drawable/bg_ai_input"
             android:hint="Nhập câu hỏi về thú cưng..."
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:textSize="14sp"
-            android:inputType="textCapSentences|textMultiLine"
             android:imeOptions="actionSend"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences|textMultiLine"
             android:maxLines="3"
-            android:importantForAutofill="no" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/stitch_on_surface"
+            android:textColorHint="@color/stitch_outline"
+            android:textSize="14sp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSend"
+            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="46dp"
             android:layout_marginStart="8dp"
-            android:minWidth="72dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:minWidth="82dp"
+            android:paddingHorizontal="16dp"
             android:text="Gửi"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2196F3" />
+            android:textColor="@color/stitch_on_primary_solid"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/stitch_primary_solid"
+            app:cornerRadius="23dp"
+            app:icon="@drawable/ic_ms_send"
+            app:iconGravity="textEnd"
+            app:iconPadding="6dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/stitch_on_primary_solid" />
 
     </LinearLayout>
 

@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/stitch_surface"
     android:padding="16dp">
 
     <LinearLayout
@@ -10,21 +11,21 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Financial Summary Card -->
+        <!-- Thẻ Tổng chi phí cần thanh toán chuẩn UI_Payment_User.png (Deep Teal Banner) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeColor="#1F64748B"
+            app:cardBackgroundColor="@color/stitch_header_user"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#33A3FAEF"
             app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="18dp">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
@@ -32,69 +33,68 @@
 
                     <TextView
                         android:id="@+id/tvMedicalCardTitle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:background="@color/emerald_100"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="💰 TỔNG CHI PHÍ KHÁM CHỮA BỆNH"
-                        android:textColor="@color/emerald_700"
-                        android:textSize="12sp"
+                        android:layout_marginEnd="8dp"
+                        android:letterSpacing="0.05"
+                        android:text="TỔNG CHI PHÍ CẦN THANH TOÁN"
+                        android:textColor="@color/stitch_header_user_sub"
+                        android:textSize="11.5sp"
                         android:textStyle="bold"
-                        app:layout_constrainedWidth="true"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/btnInfoMedical"
-                        app:layout_constraintHorizontal_bias="0"
-                        app:layout_constraintHorizontal_chainStyle="packed"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
                         android:id="@+id/btnInfoMedical"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_marginStart="7dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="!"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="@id/tvMedicalCardTitle"
+                        android:text="i"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/tvMedicalCardTitle"
-                        app:layout_constraintTop_toTopOf="@id/tvMedicalCardTitle" />
+                        app:layout_constraintTop_toTopOf="parent" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <TextView
                     android:id="@+id/tvTotalStats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="6dp"
                     android:text="0 đ"
-                    android:textColor="@color/emerald_700"
-                    android:textSize="26sp"
+                    android:textColor="@color/white"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvUnpaidCountBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_stitch_pill_primary"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:text="0 hóa đơn chờ TT"
+                        android:textColor="@color/stitch_on_primary_container"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvModuleDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:lineSpacingExtra="3dp"
-                    android:text="Tra cứu lịch sử bệnh án, đơn thuốc của bác sĩ và thanh toán viện phí trực tuyến qua VietQR hoặc Tiền mặt."
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="14sp"
+                    android:text="Tra cứu lịch sử bệnh án, đơn thuốc của bác sĩ và thanh toán viện phí qua VietQR hoặc Tiền mặt."
                     android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRefresh"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="🔄 Tải lại danh sách bệnh án"
-                    android:textAllCaps="false"
-                    app:cornerRadius="12dp" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -104,10 +104,10 @@
             android:id="@+id/tvListHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="18dp"
             android:layout_marginBottom="8dp"
-            android:text="📜 Lịch sử bệnh án &amp; Toa thuốc:"
-            android:textColor="?android:attr/textColorPrimary"
+            android:text="Hóa đơn chờ thanh toán"
+            android:textColor="@color/stitch_on_surface"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -116,10 +116,12 @@
             android:id="@+id/tvEmptyState"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:text="Chưa có bệnh án nào trong lịch sử."
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="14sp"
+            android:background="@drawable/bg_stitch_dashed_box"
+            android:gravity="center"
+            android:padding="20dp"
+            android:text="Không có hóa đơn nào đang chờ thanh toán."
+            android:textColor="@color/stitch_on_surface_variant"
+            android:textSize="13.5sp"
             android:visibility="gone" />
 
         <!-- RecyclerView -->

@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import com.example.healthy_pet.R;
 import com.example.healthy_pet.api.RetrofitClient;
 import com.example.healthy_pet.models.User;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -47,11 +48,14 @@ public class Auth_Otp_Dialog_User {
         ProgressBar progressBar = view.findViewById(R.id.progressBarOtpDialog);
         TextInputLayout tilEmail = view.findViewById(R.id.tilOtpEmail);
         TextInputEditText etEmail = view.findViewById(R.id.etOtpEmail);
+        TextInputLayout tilOtpCode = view.findViewById(R.id.tilOtpCode);
         TextInputEditText etOtpCode = view.findViewById(R.id.etOtpCode);
         TextInputLayout tilNewPassword = view.findViewById(R.id.tilOtpNewPassword);
         MaterialButton btnPrimary = view.findViewById(R.id.btnOtpPrimaryAction);
         MaterialButton btnResend = view.findViewById(R.id.btnOtpSendOrResend);
         MaterialButton btnCancel = view.findViewById(R.id.btnOtpCancel);
+
+        FormErrorHelper.attachAutoClear(tilOtpCode, etOtpCode);
 
         tvTitle.setText("Kích hoạt tài khoản");
         tvSubtitle.setText("Mã OTP 6 số đã được gửi tới email của bạn (hiệu lực 5 phút).");
@@ -75,11 +79,11 @@ public class Auth_Otp_Dialog_User {
         });
 
         btnPrimary.setOnClickListener(v -> {
+            FormErrorHelper.clearAll(tilOtpCode);
             String targetEmail = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
             String otp = etOtpCode.getText() != null ? etOtpCode.getText().toString().trim() : "";
             if (otp.length() != 6) {
-                etOtpCode.setError("Vui lòng nhập đủ 6 chữ số OTP");
-                etOtpCode.requestFocus();
+                FormErrorHelper.showError(tilOtpCode, etOtpCode, "Vui lòng nhập đủ 6 chữ số OTP");
                 return;
             }
 
@@ -99,8 +103,7 @@ public class Auth_Otp_Dialog_User {
                     } else if (response.code() == 403) {
                         Toast.makeText(context, "Tài khoản của bạn đã bị khóa bởi Quản trị viên!", Toast.LENGTH_LONG).show();
                     } else {
-                        etOtpCode.setError("Mã OTP không chính xác hoặc đã hết hạn!");
-                        etOtpCode.requestFocus();
+                        FormErrorHelper.showError(tilOtpCode, etOtpCode, "Mã OTP không đúng hoặc đã hết hạn");
                     }
                 }
 
@@ -125,6 +128,7 @@ public class Auth_Otp_Dialog_User {
         TextView tvTitle = view.findViewById(R.id.tvOtpDialogTitle);
         TextView tvSubtitle = view.findViewById(R.id.tvOtpDialogSubtitle);
         ProgressBar progressBar = view.findViewById(R.id.progressBarOtpDialog);
+        TextInputLayout tilEmail = view.findViewById(R.id.tilOtpEmail);
         TextInputEditText etEmail = view.findViewById(R.id.etOtpEmail);
         TextInputLayout tilOtpCode = view.findViewById(R.id.tilOtpCode);
         TextInputEditText etOtpCode = view.findViewById(R.id.etOtpCode);
@@ -133,6 +137,10 @@ public class Auth_Otp_Dialog_User {
         MaterialButton btnPrimary = view.findViewById(R.id.btnOtpPrimaryAction);
         MaterialButton btnSendOtp = view.findViewById(R.id.btnOtpSendOrResend);
         MaterialButton btnCancel = view.findViewById(R.id.btnOtpCancel);
+
+        FormErrorHelper.attachAutoClear(tilEmail, etEmail);
+        FormErrorHelper.attachAutoClear(tilOtpCode, etOtpCode);
+        FormErrorHelper.attachAutoClear(tilNewPassword, etNewPassword);
 
         tvTitle.setText("Quên mật khẩu");
         tvSubtitle.setText("Nhập Email để nhận mã OTP 6 số và đặt lại mật khẩu mới.");
@@ -152,10 +160,10 @@ public class Auth_Otp_Dialog_User {
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
         btnSendOtp.setOnClickListener(v -> {
+            FormErrorHelper.clearAll(tilEmail);
             String targetEmail = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
             if (targetEmail.isEmpty()) {
-                etEmail.setError("Vui lòng nhập Email của bạn");
-                etEmail.requestFocus();
+                FormErrorHelper.showError(tilEmail, etEmail, "Vui lòng nhập Email của bạn");
                 return;
             }
             sendOtpRequest(
@@ -173,23 +181,21 @@ public class Auth_Otp_Dialog_User {
         });
 
         btnPrimary.setOnClickListener(v -> {
+            FormErrorHelper.clearAll(tilEmail, tilOtpCode, tilNewPassword);
             String targetEmail = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
             String otp = etOtpCode.getText() != null ? etOtpCode.getText().toString().trim() : "";
             String newPassword = etNewPassword.getText() != null ? etNewPassword.getText().toString() : "";
 
             if (targetEmail.isEmpty()) {
-                etEmail.setError("Vui lòng nhập Email");
-                etEmail.requestFocus();
+                FormErrorHelper.showError(tilEmail, etEmail, "Vui lòng nhập Email");
                 return;
             }
             if (otp.length() != 6) {
-                etOtpCode.setError("Vui lòng nhập mã OTP 6 chữ số (bấm 'Lấy mã OTP' nếu chưa có)");
-                etOtpCode.requestFocus();
+                FormErrorHelper.showError(tilOtpCode, etOtpCode, "Vui lòng nhập đủ 6 chữ số OTP");
                 return;
             }
             if (newPassword.length() < 6) {
-                etNewPassword.setError("Mật khẩu mới phải từ 6 ký tự trở lên");
-                etNewPassword.requestFocus();
+                FormErrorHelper.showError(tilNewPassword, etNewPassword, "Mật khẩu mới phải từ 6 ký tự trở lên");
                 return;
             }
 
@@ -208,13 +214,11 @@ public class Auth_Otp_Dialog_User {
                         dialog.dismiss();
                         listener.onPasswordResetSuccess(targetEmail);
                     } else if (response.code() == 404) {
-                        etEmail.setError("Email không tồn tại trong hệ thống!");
-                        etEmail.requestFocus();
+                        FormErrorHelper.showError(tilEmail, etEmail, "Email không tồn tại trong hệ thống!");
                     } else if (response.code() == 403) {
                         Toast.makeText(context, "Tài khoản đã bị khóa bởi Quản trị viên!", Toast.LENGTH_LONG).show();
                     } else {
-                        etOtpCode.setError("Mã OTP không chính xác hoặc đã hết hạn!");
-                        etOtpCode.requestFocus();
+                        FormErrorHelper.showError(tilOtpCode, etOtpCode, "Mã OTP không đúng hoặc đã hết hạn");
                     }
                 }
 

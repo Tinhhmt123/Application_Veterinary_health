@@ -31,12 +31,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import androidx.core.content.ContextCompat;
 import com.example.healthy_pet.R;
 import com.example.healthy_pet.api.PetWeightApi;
 import com.example.healthy_pet.api.RetrofitClient;
 import com.example.healthy_pet.api.VaccinationApi;
 import com.example.healthy_pet.models.Pet;
 import com.example.healthy_pet.models.VaccinationRecord;
+import com.example.healthy_pet.ui.Page_User;
 import com.example.healthy_pet.utils.InfoHintHelper;
 import com.example.healthy_pet.utils.SessionManager;
 
@@ -211,18 +213,20 @@ public class VaccineAlertFragment extends Fragment {
         sessionManager = new SessionManager(requireContext());
 
         initViews(view);
-        if (historyOnly) {
-            configureHistoryOnlyScreen(view);
-        } else {
-            configureMainVaccineScreen(view);
-        }
-
         View btnInfoVaccine = view.findViewById(R.id.btnInfoVaccine);
+        View btnInfoVaccineHeader = view.findViewById(R.id.btnInfoVaccineHeader);
         TextView tvVaccinePageDesc = view.findViewById(R.id.tvVaccinePageDesc);
         CharSequence vaccineHint = historyOnly
                 ? "Tra cứu toàn bộ lịch sử các mũi tiêm chủng và ảnh dấu mộc xác nhận của thú cưng."
                 : (tvVaccinePageDesc != null ? tvVaccinePageDesc.getText() : "Theo dõi lịch tiêm định kỳ và cảnh báo sức khỏe thú cưng.");
-        InfoHintHelper.attach(btnInfoVaccine, vaccineHint, isAdmin());
+
+        if (historyOnly) {
+            configureHistoryOnlyScreen(view);
+            InfoHintHelper.attach(btnInfoVaccineHeader, vaccineHint, isAdmin(), true);
+        } else {
+            configureMainVaccineScreen(view);
+            InfoHintHelper.attach(btnInfoVaccine, vaccineHint, isAdmin(), false);
+        }
 
         petWeightApi = RetrofitClient.getPetWeightApi();
         vaccinationApi = RetrofitClient.getVaccinationApi();
@@ -289,8 +293,19 @@ public class VaccineAlertFragment extends Fragment {
         progressBar =
                 view.findViewById(R.id.progressBar);
 
-        if (!historyOnly) {
-            setupAlertNotificationHeader(view);
+        syncBellCountToParentHeader();
+    }
+
+    /** Cho phép nút Chuông trên Header của Page_User mở trực tiếp danh sách cảnh báo. */
+    public void openAlertDialogFromHeader() {
+        showVaccinationNotifications();
+    }
+
+    private void syncBellCountToParentHeader() {
+        if (historyOnly || !isAdded()) return;
+        Fragment parent = getParentFragment();
+        if (parent instanceof Page_User) {
+            ((Page_User) parent).updateBellAlertCount(currentHealthAlerts.size());
         }
     }
 
@@ -304,64 +319,48 @@ public class VaccineAlertFragment extends Fragment {
     }
 
     private int getThemePrimaryTextColor() {
-        return Color.parseColor(isNightTheme() ? "#F8FAFC" : "#0F172A");
+        return ContextCompat.getColor(requireContext(), R.color.stitch_on_surface);
     }
 
     private int getThemeSecondaryTextColor() {
-        return Color.parseColor(isNightTheme() ? "#CBD5E1" : "#475569");
+        return ContextCompat.getColor(requireContext(), R.color.stitch_on_surface_variant);
     }
 
     /**
      * Màn hình Sổ tiêm chủng chính hiển thị bộ chọn thú cưng,
-     * thống kê, thanh thông báo và danh sách cảnh báo trực quan.
+     * thống kê và danh sách cảnh báo trực quan (nút chuông nằm trên Header Page_User).
      */
     private void configureMainVaccineScreen(View root) {
-        // Ẩn khu vực lịch sử ở màn hình cảnh báo chính (Lịch sử mở từ menu trượt).
-        hideSectionAtContentLevel(root, layoutVaccinationHistory);
-        hideSectionAtContentLevel(root, tvHistoryEmpty);
-        hideHistoryHeading(root);
+        View standaloneHeader = root.findViewById(R.id.headerVaccineHistoryStandalone);
+        if (standaloneHeader != null) standaloneHeader.setVisibility(View.GONE);
+        View historyHeading = root.findViewById(R.id.tvHistorySectionHeading);
+        if (historyHeading != null) historyHeading.setVisibility(View.GONE);
+        if (layoutVaccinationHistory != null) layoutVaccinationHistory.setVisibility(View.GONE);
+        if (tvHistoryEmpty != null) tvHistoryEmpty.setVisibility(View.GONE);
     }
 
-    private void hideHistoryHeading(View view) {
-        if (view instanceof TextView) {
-            CharSequence value = ((TextView) view).getText();
-            if (value != null) {
-                String text = value.toString().toLowerCase(Locale.ROOT);
-                if (text.contains("lịch sử tiêm chủng")
-                        || text.contains("lịch sử tiêm phòng")) {
-                    view.setVisibility(View.GONE);
-                }
-            }
-        }
-
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                hideHistoryHeading(group.getChildAt(i));
-            }
-        }
-    }
-
-    /** Chỉ giữ bộ chọn thú cưng và danh sách hồ sơ khi mở từ menu Lịch sử. */
+    /** Chỉ giữ thanh Header độc lập, bộ chọn thú cưng và danh sách hồ sơ khi mở từ menu Lịch sử. */
     private void configureHistoryOnlyScreen(View root) {
+        View standaloneHeader = root.findViewById(R.id.headerVaccineHistoryStandalone);
+        if (standaloneHeader != null) {
+            standaloneHeader.setVisibility(View.VISIBLE);
+            if (isAdmin()) {
+                standaloneHeader.setBackgroundColor(
+                        ContextCompat.getColor(requireContext(), R.color.stitch_header_admin));
+            }
+        }
+        View btnBack = root.findViewById(R.id.btnVaccineHistoryBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        }
+        View titleRow = root.findViewById(R.id.layoutVaccineTitleRow);
+        if (titleRow != null) titleRow.setVisibility(View.GONE);
+        View statsRow = root.findViewById(R.id.layoutVaccineStatsRow);
+        if (statsRow != null) statsRow.setVisibility(View.GONE);
+        View alertHeading = root.findViewById(R.id.tvAlertSectionHeading);
+        if (alertHeading != null) alertHeading.setVisibility(View.GONE);
         if (layoutAlerts != null) layoutAlerts.setVisibility(View.GONE);
         if (tvAlertEmpty != null) tvAlertEmpty.setVisibility(View.GONE);
-
-        // Ẩn các khối thống kê và tiêu đề cảnh báo, không đụng đến bộ chọn thú cưng
-        // hoặc danh sách lịch sử tiêm chủng.
-        hideSectionAtContentLevel(root, tvTotalVaccinations);
-        hideSectionAtContentLevel(root, tvUpcomingVaccinations);
-        hideSectionAtContentLevel(root, layoutAlerts);
-
-        // Ẩn tiêu đề khu vực con và giữ hàng tiêu đề chính kèm nút "!".
-        updateHistoryHeading(root);
-
-        TextView tvPageTitle = root.findViewById(R.id.tvVaccinePageTitle);
-        if (tvPageTitle != null) {
-            tvPageTitle.setText("📋 Lịch sử tiêm chủng");
-            tvPageTitle.setTextColor(getThemePrimaryTextColor());
-            tvPageTitle.setVisibility(View.VISIBLE);
-        }
     }
 
     private View findScrollContent(View root) {
@@ -883,15 +882,15 @@ public class VaccineAlertFragment extends Fragment {
                 new com.google.android.material.button.MaterialButton(requireContext());
 
         button.setText(hasStamp
-                ? "📷 Thay ảnh dấu mộc"
-                : "📷 Tải ảnh dấu mộc");
-        button.setTextSize(14);
-        button.setTextColor(Color.WHITE);
+                ? "Thay ảnh dấu mộc"
+                : "Tải ảnh dấu mộc");
+        button.setTextSize(13.5f);
+        button.setTextColor(ContextCompat.getColor(requireContext(), R.color.stitch_on_primary_solid));
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setAllCaps(false);
-        button.setCornerRadius(dpToPx(10));
+        button.setCornerRadius(dpToPx(12));
         button.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(Color.parseColor("#059669"))
+                ContextCompat.getColorStateList(requireContext(), R.color.stitch_primary_solid)
         );
         button.setInsetTop(0);
         button.setInsetBottom(0);
@@ -1002,13 +1001,13 @@ public class VaccineAlertFragment extends Fragment {
                 dpToPx(12)
         );
 
-        int greenColor = Color.parseColor("#059669");
+        int greenColor = ContextCompat.getColor(requireContext(), R.color.stitch_primary_solid);
 
         com.google.android.material.button.MaterialButton edit =
                 createVaccinationActionButton("Sửa", greenColor);
 
         com.google.android.material.button.MaterialButton delete =
-                createVaccinationActionButton("Xóa", greenColor);
+                createVaccinationActionButton("Xóa", ContextCompat.getColor(requireContext(), R.color.stitch_error_solid));
 
         // Hai nút có chiều rộng bằng nhau.
         LinearLayout.LayoutParams editParams =
@@ -1139,8 +1138,9 @@ public class VaccineAlertFragment extends Fragment {
             currentHealthAlerts.clear();
 
             if (btnVaccinationNotifications != null) {
-                btnVaccinationNotifications.setText("🔔 0");
+                btnVaccinationNotifications.setText("0");
             }
+            syncBellCountToParentHeader();
             if (tvUpcomingVaccinations != null) {
                 tvUpcomingVaccinations.setText("0");
             }
@@ -1149,7 +1149,7 @@ public class VaccineAlertFragment extends Fragment {
                 layoutAlerts.setVisibility(View.GONE);
             }
             if (tvAlertEmpty != null) {
-                tvAlertEmpty.setText("🔕 Bạn đã tắt cảnh báo tiêm chủng trước 7 ngày trong Menu trượt.");
+                tvAlertEmpty.setText("Bạn đã tắt cảnh báo tiêm chủng trước 7 ngày trong Menu trượt.");
                 tvAlertEmpty.setVisibility(View.VISIBLE);
             }
             return;
@@ -1201,8 +1201,9 @@ public class VaccineAlertFragment extends Fragment {
                     tvUpcomingVaccinations.setText("0");
 
                     if (btnVaccinationNotifications != null) {
-                        btnVaccinationNotifications.setText("🔔 0");
+                        btnVaccinationNotifications.setText("0");
                     }
+                    syncBellCountToParentHeader();
                     if (tvAlertEmpty != null) {
                         tvAlertEmpty.setText(
                                 "Không thể tải cảnh báo tiêm chủng. Mã lỗi: "
@@ -1229,8 +1230,9 @@ public class VaccineAlertFragment extends Fragment {
 
                 currentHealthAlerts.clear();
                 if (btnVaccinationNotifications != null) {
-                    btnVaccinationNotifications.setText("🔔 0");
+                    btnVaccinationNotifications.setText("0");
                 }
+                syncBellCountToParentHeader();
                 if (tvUpcomingVaccinations != null) {
                     tvUpcomingVaccinations.setText("0");
                 }
@@ -1255,10 +1257,9 @@ public class VaccineAlertFragment extends Fragment {
 
         // Nút chuông đếm tất cả cảnh báo của thú cưng đang chọn.
         if (btnVaccinationNotifications != null) {
-            btnVaccinationNotifications.setText(
-                    "🔔 " + currentHealthAlerts.size()
-            );
+            btnVaccinationNotifications.setText(String.valueOf(currentHealthAlerts.size()));
         }
+        syncBellCountToParentHeader();
 
         // Thẻ "Sắp đến hạn" chỉ đếm các mũi trong 7 ngày tới,
         // không cộng các mũi đã quá hạn.
@@ -1279,7 +1280,7 @@ public class VaccineAlertFragment extends Fragment {
         if (currentHealthAlerts.isEmpty()) {
             layoutAlerts.setVisibility(View.GONE);
             if (tvAlertEmpty != null) {
-                tvAlertEmpty.setText("✅ Thú cưng hiện không có mũi tiêm quá hạn hoặc sắp đến hạn trong 7 ngày tới.");
+                tvAlertEmpty.setText("Thú cưng hiện không có mũi tiêm quá hạn hoặc sắp đến hạn trong 7 ngày tới.");
                 tvAlertEmpty.setVisibility(View.VISIBLE);
             }
         } else {
@@ -1782,7 +1783,6 @@ public class VaccineAlertFragment extends Fragment {
                 dpToPx(14)
         );
 
-        boolean dark = isNightTheme();
         int backgroundColor;
         int borderColor;
         int textColor;
@@ -1790,26 +1790,26 @@ public class VaccineAlertFragment extends Fragment {
         switch (getVaccinationStatus(nextDueDate)) {
 
             case "Đã quá hạn":
-                backgroundColor = Color.parseColor(dark ? "#3F1219" : "#FEF2F2");
-                borderColor = Color.parseColor(dark ? "#F87171" : "#DC2626");
-                textColor = Color.parseColor(dark ? "#FEE2E2" : "#7F1D1D");
+                backgroundColor = ContextCompat.getColor(requireContext(), R.color.stitch_error_container);
+                borderColor = ContextCompat.getColor(requireContext(), R.color.stitch_error);
+                textColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_error_container);
                 break;
 
             case "Sắp đến hạn":
-                backgroundColor = Color.parseColor(dark ? "#3B2110" : "#FFF7ED");
-                borderColor = Color.parseColor(dark ? "#FB923C" : "#EA580C");
-                textColor = Color.parseColor(dark ? "#FFEDD5" : "#7C2D12");
+                backgroundColor = ContextCompat.getColor(requireContext(), R.color.stitch_tertiary_container);
+                borderColor = ContextCompat.getColor(requireContext(), R.color.stitch_tertiary);
+                textColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_tertiary_container);
                 break;
 
             case "Chưa đến hạn":
-                backgroundColor = Color.parseColor(dark ? "#0A2E1F" : "#ECFDF5");
-                borderColor = Color.parseColor(dark ? "#34D399" : "#16A34A");
-                textColor = Color.parseColor(dark ? "#D1FAE5" : "#064E3B");
+                backgroundColor = ContextCompat.getColor(requireContext(), R.color.stitch_secondary_container);
+                borderColor = ContextCompat.getColor(requireContext(), R.color.stitch_primary);
+                textColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_secondary_container);
                 break;
 
             default:
-                backgroundColor = Color.parseColor(dark ? "#1E293B" : "#F8FAFC");
-                borderColor = Color.parseColor(dark ? "#64748B" : "#94A3B8");
+                backgroundColor = ContextCompat.getColor(requireContext(), R.color.stitch_surface_card);
+                borderColor = ContextCompat.getColor(requireContext(), R.color.stitch_outline_variant);
                 textColor = getThemePrimaryTextColor();
                 break;
         }
@@ -1820,7 +1820,7 @@ public class VaccineAlertFragment extends Fragment {
 
         background.setColor(backgroundColor);
         background.setCornerRadius(dpToPx(14));
-        background.setStroke(dpToPx(2), borderColor);
+        background.setStroke(dpToPx(1), borderColor);
 
         textView.setBackground(background);
 
@@ -1920,8 +1920,9 @@ public class VaccineAlertFragment extends Fragment {
 
         currentHealthAlerts.clear();
         if (btnVaccinationNotifications != null) {
-            btnVaccinationNotifications.setText("🔔 0");
+            btnVaccinationNotifications.setText("0");
         }
+        syncBellCountToParentHeader();
         if (layoutAlerts != null) {
             layoutAlerts.removeAllViews();
             layoutAlerts.setVisibility(View.GONE);

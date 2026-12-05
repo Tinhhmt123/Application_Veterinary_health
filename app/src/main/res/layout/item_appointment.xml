@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardBackgroundColor="@color/stitch_surface_card"
     app:cardCornerRadius="16dp"
-    app:cardElevation="3dp"
-    app:strokeColor="#1F64748B"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/stitch_outline_variant"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -16,46 +16,62 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header: Pet Name & Status Badge -->
+        <!-- Header: Pet Name & Status Pill Badge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_nav_paw_outline"
+                app:tint="@color/stitch_primary" />
+
             <TextView
                 android:id="@+id/tvPetName"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="🐾 LuLu (Poodle)"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="16sp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Ca #1 • LuLu"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="15.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="#FEF3C7"
-                android:paddingHorizontal="12dp"
+                android:background="@drawable/bg_stitch_pill_tertiary"
+                android:paddingHorizontal="11dp"
                 android:paddingVertical="4dp"
                 android:text="CHỜ DUYỆT"
-                android:textColor="#B45309"
-                android:textSize="12sp"
+                android:textColor="@color/stitch_on_tertiary_container"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="10dp"
+            android:background="@color/stitch_divider" />
 
         <!-- Service Type & Details -->
         <TextView
             android:id="@+id/tvServiceType"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="🏷️ Dịch vụ: Khám bệnh"
-            android:textColor="@color/emerald_700"
-            android:textSize="13sp"
+            android:text="Dịch vụ: Khám bệnh"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -63,8 +79,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="🏥 Chi nhánh: Healthy Pet Q.1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:text="Chi nhánh: Healthy Pet Q.1"
+            android:textColor="@color/stitch_on_surface"
             android:textSize="13sp" />
 
         <TextView
@@ -72,27 +88,29 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="📅 Thời gian: 2026-10-25 09:30:00"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:fontFamily="monospace"
+            android:text="Thời gian: 2026-10-25 09:30:00"
+            android:textColor="@color/stitch_on_surface_variant"
+            android:textSize="12.5sp" />
 
         <TextView
             android:id="@+id/tvEstimatedCost"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="💰 Chi phí dự kiến: 150.000 đ"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:text="Chi phí dự kiến: 150.000 đ"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvReason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="📝 Ghi chú: Khám da liễu &amp; tiêm phòng"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:text="Ghi chú: Khám da liễu &amp; tiêm phòng"
+            android:textColor="@color/stitch_on_surface_variant"
+            android:textSize="12.5sp" />
 
         <!-- Actions -->
         <LinearLayout
@@ -104,35 +122,53 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnApprove"
+                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="✅ Duyệt lịch"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:text="Duyệt lịch"
                 android:textAllCaps="false"
-                android:textSize="12sp"
+                android:textColor="@color/stitch_on_primary_solid"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/stitch_primary_solid"
                 app:cornerRadius="12dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnReject"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:layout_weight="1"
-                android:text="❌ Hủy / Từ chối"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:text="Hủy / Từ chối"
                 android:textAllCaps="false"
-                android:textColor="#B91C1C"
-                android:textSize="12sp"
+                android:textColor="@color/stitch_error"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
                 app:cornerRadius="12dp"
-                app:strokeColor="#B91C1C" />
+                app:strokeColor="@color/stitch_error" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnComplete"
+                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="🩺 Kê đơn &amp; Hoàn thành ca khám"
+                android:layout_height="42dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:text="Kê đơn &amp; Hoàn thành ca khám"
                 android:textAllCaps="false"
+                android:textColor="@color/stitch_on_primary_solid"
                 android:textSize="13sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/stitch_primary_solid"
                 app:cornerRadius="12dp" />
 
         </LinearLayout>

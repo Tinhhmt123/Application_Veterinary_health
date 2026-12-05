@@ -141,6 +141,7 @@ public class AdminDashboardFragment extends Fragment implements AppointmentAdapt
         }
 
         View view = inflater.inflate(R.layout.fragment_module_card, container, false);
+        ImageView moduleIcon = view.findViewById(R.id.ivModuleIcon);
         TextView badge = view.findViewById(R.id.tvModuleBadge);
         TextView techInfo = view.findViewById(R.id.tvModuleTechInfo);
         TextView title = view.findViewById(R.id.tvModuleTitle);
@@ -151,27 +152,25 @@ public class AdminDashboardFragment extends Fragment implements AppointmentAdapt
         if (badge != null) badge.setVisibility(View.GONE);
         if (techInfo != null) techInfo.setVisibility(View.GONE);
 
-        boolean isNight = (getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        int sectionTitleColor = Color.parseColor(isNight ? "#F8FAFC" : "#0F172A");
+        int sectionTitleColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_surface);
 
         if (flow == 7) {
             showingApprovalHistory = false;
-            title.setText("🩺 Quản Lý & Duyệt Lịch Khám");
+            if (moduleIcon != null) moduleIcon.setImageResource(R.drawable.ic_nav_stethoscope_outline);
+            title.setText("Quản Lý & Duyệt Lịch Khám");
             desc.setText(
                     "Theo dõi các lịch hẹn khách hàng đã đặt, xác nhận hoặc từ chối lịch hẹn, và kê đơn tạo bệnh án điện tử sau khi khám xong."
             );
             InfoHintHelper.attach(btnInfo, desc.getText(), true);
             btnAppointmentToggleHistory = btn;
-            btnAppointmentToggleHistory.setText("📜 Xem lịch sử duyệt");
+            btnAppointmentToggleHistory.setVisibility(View.GONE);
 
             ViewGroup rootContainer = (ViewGroup) ((ViewGroup) view).getChildAt(0);
 
             tvAppointmentListHeader = new TextView(requireContext());
-            tvAppointmentListHeader.setText("⏳ Danh sách ca khám đang chờ duyệt:");
+            tvAppointmentListHeader.setText("Danh sách ca khám đang xử lý");
             tvAppointmentListHeader.setTextColor(sectionTitleColor);
-            tvAppointmentListHeader.setTextSize(16f);
+            tvAppointmentListHeader.setTextSize(15.5f);
             tvAppointmentListHeader.setTypeface(null, android.graphics.Typeface.BOLD);
             tvAppointmentListHeader.setPadding(4, 32, 4, 16);
             rootContainer.addView(tvAppointmentListHeader);
@@ -188,35 +187,23 @@ public class AdminDashboardFragment extends Fragment implements AppointmentAdapt
             recyclerView.setAdapter(adapter);
             rootContainer.addView(recyclerView);
 
-            btnAppointmentToggleHistory.setOnClickListener(v -> {
-                showingApprovalHistory = !showingApprovalHistory;
-                if (showingApprovalHistory) {
-                    btnAppointmentToggleHistory.setText("⏳ Xem ca chờ duyệt");
-                    tvAppointmentListHeader.setText("📜 Lịch sử các ca khám đã duyệt / từ chối:");
-                } else {
-                    btnAppointmentToggleHistory.setText("📜 Xem lịch sử duyệt");
-                    tvAppointmentListHeader.setText("⏳ Danh sách ca khám đang chờ duyệt:");
-                }
-                applyAdminAppointmentFilter();
-                fetchAdminAppointments();
-            });
-
             fetchAdminAppointments();
         } else {
-            title.setText("🏥 Hệ Thống Chi Nhánh Phòng Khám");
+            if (moduleIcon != null) moduleIcon.setImageResource(R.drawable.ic_nav_clinic_outline);
+            title.setText("Hệ Thống Chi Nhánh Phòng Khám");
             desc.setText(
-                    "Quản lý thông tin địa chỉ, số điện thoại hotline, giờ mở cửa, hình ảnh cơ sở và tọa độ bản đồ của từng chi nhánh."
+                    "Quản lý thông tin địa chỉ, số điện thoại hotline, giờ mở cửa cố định 07:00 - 17:00, hình ảnh cơ sở và tọa độ bản đồ của từng chi nhánh."
             );
             InfoHintHelper.attach(btnInfo, desc.getText(), true);
-            btn.setText("＋ Thêm chi nhánh mới");
+            btn.setText("+ Thêm chi nhánh mới");
             btn.setOnClickListener(v -> showAddEditClinicDialog(null));
 
             ViewGroup rootContainer = (ViewGroup) ((ViewGroup) view).getChildAt(0);
 
             tvClinicListHeader = new TextView(requireContext());
-            tvClinicListHeader.setText("📍 Danh sách các chi nhánh hiện có:");
+            tvClinicListHeader.setText("Danh sách các chi nhánh hiện có");
             tvClinicListHeader.setTextColor(sectionTitleColor);
-            tvClinicListHeader.setTextSize(16f);
+            tvClinicListHeader.setTextSize(15.5f);
             tvClinicListHeader.setTypeface(null, android.graphics.Typeface.BOLD);
             tvClinicListHeader.setPadding(4, 32, 4, 16);
             rootContainer.addView(tvClinicListHeader);
@@ -285,15 +272,18 @@ public class AdminDashboardFragment extends Fragment implements AppointmentAdapt
     private void updateFilterButtonStyles(MaterialButton activeButton) {
         if (getContext() == null) return;
         MaterialButton[] buttons = {btnFilterAllUsers, btnFilterActiveUsers, btnFilterLockedUsers};
-        int activeColor = ContextCompat.getColor(requireContext(), R.color.indigo_600);
-        int inactiveColor = ContextCompat.getColor(requireContext(), R.color.slate_500);
-        int activeBg = Color.parseColor("#EEF2FF");
+        int activeTextColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_secondary_container);
+        int activeStrokeColor = ContextCompat.getColor(requireContext(), R.color.stitch_primary);
+        int activeBgColor = ContextCompat.getColor(requireContext(), R.color.stitch_secondary_container);
+        int inactiveTextColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_surface_variant);
+        int inactiveStrokeColor = ContextCompat.getColor(requireContext(), R.color.stitch_outline_variant);
+        int inactiveBgColor = ContextCompat.getColor(requireContext(), R.color.stitch_surface_low);
 
         for (MaterialButton button : buttons) {
             boolean isActive = (button == activeButton);
-            button.setTextColor(isActive ? activeColor : inactiveColor);
-            button.setStrokeColor(ColorStateList.valueOf(isActive ? activeColor : inactiveColor));
-            button.setBackgroundTintList(ColorStateList.valueOf(isActive ? activeBg : Color.TRANSPARENT));
+            button.setTextColor(isActive ? activeTextColor : inactiveTextColor);
+            button.setStrokeColor(ColorStateList.valueOf(isActive ? activeStrokeColor : inactiveStrokeColor));
+            button.setBackgroundTintList(ColorStateList.valueOf(isActive ? activeBgColor : inactiveBgColor));
         }
     }
 
@@ -318,7 +308,21 @@ public class AdminDashboardFragment extends Fragment implements AppointmentAdapt
                             List<User> users = response.body();
                             userAdminAdapter.setUsers(users);
                             if (tvAdminUsersCount != null) {
-                                tvAdminUsersCount.setText("👥 Danh sách khách hàng (" + users.size() + ")");
+                                tvAdminUsersCount.setText("Danh sách khách hàng (" + users.size() + ")");
+                            }
+                            if (currentActiveFilter == null && queryKeyword == null) {
+                                int activeCount = 0;
+                                int lockedCount = 0;
+                                for (User u : users) {
+                                    if (u != null && Boolean.FALSE.equals(u.getIsActive())) {
+                                        lockedCount++;
+                                    } else {
+                                        activeCount++;
+                                    }
+                                }
+                                if (btnFilterAllUsers != null) btnFilterAllUsers.setText("Tất cả (" + users.size() + ")");
+                                if (btnFilterActiveUsers != null) btnFilterActiveUsers.setText("Hoạt động (" + activeCount + ")");
+                                if (btnFilterLockedUsers != null) btnFilterLockedUsers.setText("Đã khóa (" + lockedCount + ")");
                             }
                             tvEmptyAdminUsers.setVisibility(users.isEmpty() ? View.VISIBLE : View.GONE);
                         } else {
@@ -393,7 +397,7 @@ public class AdminDashboardFragment extends Fragment implements AppointmentAdapt
                         clinicAdapter.notifyDataSetChanged();
                     }
                     if (tvClinicListHeader != null) {
-                        tvClinicListHeader.setText("📍 Danh sách các chi nhánh hiện có (" + adminClinics.size() + "):");
+                        tvClinicListHeader.setText("Danh sách các chi nhánh hiện có (" + adminClinics.size() + ")");
                     }
                 }
             }
@@ -572,19 +576,17 @@ public class AdminDashboardFragment extends Fragment implements AppointmentAdapt
     private void applyAdminAppointmentFilter() {
         List<Appointment> all = AppointmentRepository.getInstance().getAllAppointments();
         adminAppointments.clear();
+        List<Appointment> confirmedList = new ArrayList<>();
         for (Appointment apt : all) {
+            if (apt == null) continue;
             String st = apt.getStatus() != null ? apt.getStatus().trim().toUpperCase() : "PENDING";
-            boolean isHistoryItem = "CONFIRMED".equals(st) || "CANCELLED".equals(st) || "COMPLETED".equals(st);
-            if (showingApprovalHistory) {
-                if (isHistoryItem) {
-                    adminAppointments.add(apt);
-                }
-            } else {
-                if ("PENDING".equals(st)) {
-                    adminAppointments.add(apt);
-                }
+            if ("PENDING".equals(st)) {
+                adminAppointments.add(apt);
+            } else if ("CONFIRMED".equals(st)) {
+                confirmedList.add(apt);
             }
         }
+        adminAppointments.addAll(confirmedList);
         if (adapter != null) {
             adapter.updateData(adminAppointments);
         }

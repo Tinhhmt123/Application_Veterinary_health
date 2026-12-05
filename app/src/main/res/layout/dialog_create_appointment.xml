@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="16dp">
+    android:background="@color/stitch_surface_card"
+    android:padding="18dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,97 +15,131 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="1. Chọn thú cưng đi khám:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
+            android:text="1. Chọn thú cưng đi khám"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <Spinner
-            android:id="@+id/spnPet"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp" />
+            android:layout_height="46dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_stitch_input_surface"
+            android:paddingHorizontal="10dp">
+
+            <Spinner
+                android:id="@+id/spnPet"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
 
         <!-- 2. Select Clinic -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="2. Chọn chi nhánh phòng khám:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
+            android:text="2. Chọn chi nhánh phòng khám"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <Spinner
-            android:id="@+id/spnClinic"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp" />
+            android:layout_height="46dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_stitch_input_surface"
+            android:paddingHorizontal="10dp">
+
+            <Spinner
+                android:id="@+id/spnClinic"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
 
         <!-- 3. Select Service Type -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="3. Chọn loại dịch vụ:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
+            android:text="3. Chọn loại dịch vụ"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <Spinner
-            android:id="@+id/spnServiceType"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp" />
-
-        <!-- 4. DatePicker -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="4. Chọn ngày khám:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPickDate"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="46dp"
             android:layout_marginTop="4dp"
-            android:text="📅 Chọn ngày khám"
-            android:textAllCaps="false"
-            app:cornerRadius="12dp" />
+            android:background="@drawable/bg_stitch_input_surface"
+            android:paddingHorizontal="10dp">
 
-        <!-- 5. TimePicker -->
+            <Spinner
+                android:id="@+id/spnServiceType"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- 4 & 5. DatePicker & TimePicker (Giữ khung giờ cố định 07:00 - 17:00) -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="5. Chọn giờ khám (Mở cửa: 07:00 - 17:00):"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
+            android:text="4. Ngày &amp; Giờ khám (Mở cửa cố định: 07:00 - 17:00)"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPickTime"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="⏰ Chọn giờ khám"
-            android:textAllCaps="false"
-            app:cornerRadius="12dp" />
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
 
-        <!-- 6. Estimated Cost (Read-only, tự động theo dịch vụ) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPickDate"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1.1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:text="Chọn ngày"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/stitch_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPickTime"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="5dp"
+                android:layout_weight="0.9"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0"
+                android:text="Chọn giờ"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/stitch_primary" />
+        </LinearLayout>
+
+        <!-- 6. Estimated Cost -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="6. Chi phí dự kiến (Tự động theo dịch vụ):"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
+            android:text="5. Chi phí dự kiến (Tự động theo dịch vụ)"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <EditText
@@ -112,17 +147,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:background="@drawable/bg_pet_weight_badge"
+            android:background="@drawable/bg_stitch_pill_secondary"
             android:clickable="false"
             android:cursorVisible="false"
             android:enabled="false"
             android:focusable="false"
             android:focusableInTouchMode="false"
             android:inputType="none"
-            android:padding="12dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="11dp"
             android:text="150.000 đ (Giá cố định)"
-            android:textColor="@color/emerald_700"
-            android:textSize="14sp"
+            android:textColor="@color/stitch_on_secondary_container"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <!-- 7. Reason / Note -->
@@ -130,20 +166,34 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="7. Ghi chú triệu chứng:"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
+            android:text="6. Ghi chú triệu chứng / yêu cầu"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/etReason"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:hint="Ví dụ: Tiêm vắc xin, kiểm tra ngứa tai..."
-            android:inputType="textMultiLine"
-            android:minLines="2"
-            android:textSize="14sp" />
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etReason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top|start"
+                android:hint="Ví dụ: Tiêm vắc xin, kiểm tra ngứa tai..."
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13.5sp" />
+        </com.google.android.material.textfield.TextInputLayout>
 
     </LinearLayout>
 </ScrollView>

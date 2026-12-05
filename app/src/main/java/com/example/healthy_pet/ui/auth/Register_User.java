@@ -14,9 +14,11 @@ import com.example.healthy_pet.R;
 import com.example.healthy_pet.api.RetrofitClient;
 import com.example.healthy_pet.models.User;
 import com.example.healthy_pet.ui.component.Auth_Otp_Dialog_User;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.example.healthy_pet.utils.SessionManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -27,6 +29,10 @@ import retrofit2.Response;
  */
 public class Register_User extends Fragment {
 
+    private TextInputLayout tilRegisterFullName;
+    private TextInputLayout tilRegisterEmail;
+    private TextInputLayout tilRegisterPhone;
+    private TextInputLayout tilRegisterPassword;
     private TextInputEditText etRegisterFullName;
     private TextInputEditText etRegisterEmail;
     private TextInputEditText etRegisterPhone;
@@ -42,6 +48,10 @@ public class Register_User extends Fragment {
         View view = inflater.inflate(R.layout.register_user, container, false);
 
         sessionManager = new SessionManager(requireContext());
+        tilRegisterFullName = view.findViewById(R.id.tilRegisterFullName);
+        tilRegisterEmail = view.findViewById(R.id.tilRegisterEmail);
+        tilRegisterPhone = view.findViewById(R.id.tilRegisterPhone);
+        tilRegisterPassword = view.findViewById(R.id.tilRegisterPassword);
         etRegisterFullName = view.findViewById(R.id.etRegisterFullName);
         etRegisterEmail = view.findViewById(R.id.etRegisterEmail);
         etRegisterPhone = view.findViewById(R.id.etRegisterPhone);
@@ -49,6 +59,11 @@ public class Register_User extends Fragment {
         btnRegisterSubmit = view.findViewById(R.id.btnRegisterSubmit);
         btnBackToLogin = view.findViewById(R.id.btnBackToLogin);
         progressBarRegister = view.findViewById(R.id.progressBarRegister);
+
+        FormErrorHelper.attachAutoClear(tilRegisterFullName, etRegisterFullName);
+        FormErrorHelper.attachAutoClear(tilRegisterEmail, etRegisterEmail);
+        FormErrorHelper.attachAutoClear(tilRegisterPhone, etRegisterPhone);
+        FormErrorHelper.attachAutoClear(tilRegisterPassword, etRegisterPassword);
 
         btnRegisterSubmit.setOnClickListener(v -> handleRegister());
 
@@ -64,24 +79,23 @@ public class Register_User extends Fragment {
     }
 
     private void handleRegister() {
+        FormErrorHelper.clearAll(tilRegisterFullName, tilRegisterEmail, tilRegisterPhone, tilRegisterPassword);
+
         String fullName = etRegisterFullName.getText() != null ? etRegisterFullName.getText().toString().trim() : "";
         String email = etRegisterEmail.getText() != null ? etRegisterEmail.getText().toString().trim() : "";
         String phone = etRegisterPhone.getText() != null ? etRegisterPhone.getText().toString().trim() : "";
         String password = etRegisterPassword.getText() != null ? etRegisterPassword.getText().toString() : "";
 
         if (fullName.isEmpty()) {
-            etRegisterFullName.setError("Vui lòng nhập Họ tên");
-            etRegisterFullName.requestFocus();
+            FormErrorHelper.showError(tilRegisterFullName, etRegisterFullName, "Vui lòng nhập Họ tên");
             return;
         }
         if (email.isEmpty()) {
-            etRegisterEmail.setError("Vui lòng nhập Email");
-            etRegisterEmail.requestFocus();
+            FormErrorHelper.showError(tilRegisterEmail, etRegisterEmail, "Vui lòng nhập Email");
             return;
         }
         if (password.length() < 6) {
-            etRegisterPassword.setError("Mật khẩu phải từ 6 ký tự trở lên");
-            etRegisterPassword.requestFocus();
+            FormErrorHelper.showError(tilRegisterPassword, etRegisterPassword, "Mật khẩu phải từ 6 ký tự trở lên");
             return;
         }
 
@@ -122,8 +136,7 @@ public class Register_User extends Fragment {
                         }
                     }
                 } else if (response.code() == 409) {
-                    etRegisterEmail.setError("Email này đã được đăng ký!");
-                    etRegisterEmail.requestFocus();
+                    FormErrorHelper.showError(tilRegisterEmail, etRegisterEmail, "Email này đã được đăng ký!");
                 } else {
                     Toast.makeText(getContext(), "Đăng ký thất bại (Mã lỗi: " + response.code() + ")", Toast.LENGTH_SHORT).show();
                 }

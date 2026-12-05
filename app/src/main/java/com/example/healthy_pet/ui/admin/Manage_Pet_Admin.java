@@ -151,15 +151,18 @@ public class Manage_Pet_Admin extends Fragment {
     private void updateFilterButtonStyles(MaterialButton activeButton) {
         if (getContext() == null) return;
         MaterialButton[] buttons = {btnFilterPetAll, btnFilterPetDog, btnFilterPetCat, btnFilterPetOther};
-        int activeColor = ContextCompat.getColor(requireContext(), R.color.indigo_600);
-        int inactiveColor = ContextCompat.getColor(requireContext(), R.color.slate_500);
-        int activeBg = Color.parseColor("#EEF2FF");
+        int activeTextColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_secondary_container);
+        int activeStrokeColor = ContextCompat.getColor(requireContext(), R.color.stitch_primary);
+        int activeBgColor = ContextCompat.getColor(requireContext(), R.color.stitch_secondary_container);
+        int inactiveTextColor = ContextCompat.getColor(requireContext(), R.color.stitch_on_surface_variant);
+        int inactiveStrokeColor = ContextCompat.getColor(requireContext(), R.color.stitch_outline_variant);
+        int inactiveBgColor = ContextCompat.getColor(requireContext(), R.color.stitch_surface_low);
 
         for (MaterialButton button : buttons) {
             boolean isActive = (button == activeButton);
-            button.setTextColor(isActive ? activeColor : inactiveColor);
-            button.setStrokeColor(ColorStateList.valueOf(isActive ? activeColor : inactiveColor));
-            button.setBackgroundTintList(ColorStateList.valueOf(isActive ? activeBg : Color.TRANSPARENT));
+            button.setTextColor(isActive ? activeTextColor : inactiveTextColor);
+            button.setStrokeColor(ColorStateList.valueOf(isActive ? activeStrokeColor : inactiveStrokeColor));
+            button.setBackgroundTintList(ColorStateList.valueOf(isActive ? activeBgColor : inactiveBgColor));
         }
     }
 
@@ -187,7 +190,7 @@ public class Manage_Pet_Admin extends Fragment {
                             List<Pet> pets = response.body();
                             petAdapter.setPets(pets);
                             if (tvAdminPetsCount != null) {
-                                tvAdminPetsCount.setText("🐾 Hồ sơ thú cưng hệ thống (" + pets.size() + " bé)");
+                                tvAdminPetsCount.setText("Hồ sơ thú cưng hệ thống (" + pets.size() + " bé)");
                             }
                             tvEmptyAdminPets.setVisibility(pets.isEmpty() ? View.VISIBLE : View.GONE);
                         } else {

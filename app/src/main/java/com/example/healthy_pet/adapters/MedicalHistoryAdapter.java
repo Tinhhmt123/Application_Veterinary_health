@@ -1,11 +1,16 @@
 package com.example.healthy_pet.adapters;
 
-import android.graphics.Color;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.healthy_pet.R;
@@ -15,8 +20,8 @@ import com.example.healthy_pet.utils.CurrencyUtils;
 import java.util.List;
 
 /**
- * Adapter hiển thị danh sách Bệnh án & Lịch sử khám (MedicalHistory) cho User (NV 4).
- * Phụ trách: Thành viên 5.
+ * Adapter hiển thị danh sách Bệnh án & Lịch sử khám chuẩn Google Stitch (UI_Payment_User).
+ * Hỗ trợ chạm ảnh đơn thuốc để xem phóng to và thích ứng Light Mode & Dark Mode.
  */
 public class MedicalHistoryAdapter extends RecyclerView.Adapter<MedicalHistoryAdapter.MedicalHistoryViewHolder> {
 
@@ -66,16 +71,17 @@ public class MedicalHistoryAdapter extends RecyclerView.Adapter<MedicalHistoryAd
         }
 
         public void bind(MedicalHistory item, OnPayClickListener payListener) {
+            Context context = itemView.getContext();
             String petDisplayName = item.getPetName() != null && !item.getPetName().isEmpty()
                     ? item.getPetName()
                     : "Thú cưng #" + item.getPetId();
             String dateStr = item.getVisitDate() != null ? item.getVisitDate() : "";
-            binding.tvPetNameAndDate.setText("🐶 " + petDisplayName + " • " + dateStr);
+            binding.tvPetNameAndDate.setText(petDisplayName + " • " + dateStr);
 
-            binding.tvSymptoms.setText("🤒 Triệu chứng: " + item.getSymptoms());
-            binding.tvDiagnosis.setText("🩺 Chẩn đoán: " + item.getDiagnosis());
-            binding.tvPrescription.setText("💊 Đơn thuốc: " + item.getPrescription());
-            binding.tvCost.setText("💰 Viện phí: " + CurrencyUtils.formatVND(item.getCost()));
+            binding.tvSymptoms.setText("Triệu chứng: " + item.getSymptoms());
+            binding.tvDiagnosis.setText("Chẩn đoán: " + item.getDiagnosis());
+            binding.tvPrescription.setText("Đơn thuốc: " + item.getPrescription());
+            binding.tvCost.setText("Viện phí: " + CurrencyUtils.formatVND(item.getCost()));
 
             configurePaymentBadge(binding.tvPaymentBadge, item.getPaymentStatus(), item.getPaymentMethod());
 
@@ -83,7 +89,7 @@ public class MedicalHistoryAdapter extends RecyclerView.Adapter<MedicalHistoryAd
             boolean isFakeDemoUrl = rawUrl.contains("res.cloudinary.com/demo/");
             if (!rawUrl.isEmpty() && !isFakeDemoUrl) {
                 binding.ivPrescription.setVisibility(View.VISIBLE);
-                Glide.with(itemView.getContext())
+                Glide.with(context)
                         .load(rawUrl)
                         .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                             @Override
@@ -98,13 +104,16 @@ public class MedicalHistoryAdapter extends RecyclerView.Adapter<MedicalHistoryAd
                             }
                         })
                         .into(binding.ivPrescription);
+
+                binding.ivPrescription.setOnClickListener(v -> showPrescriptionZoomDialog(context, rawUrl, petDisplayName));
             } else {
                 binding.ivPrescription.setVisibility(View.GONE);
+                binding.ivPrescription.setOnClickListener(null);
             }
 
             if ("UNPAID".equals(item.getPaymentStatus())) {
                 binding.btnPay.setVisibility(View.VISIBLE);
-                binding.btnPay.setText("💳 Thanh toán Viện phí (" + CurrencyUtils.formatVND(item.getCost()) + ")");
+                binding.btnPay.setText("Thanh toán Viện phí (" + CurrencyUtils.formatVND(item.getCost()) + ")");
                 binding.btnPay.setOnClickListener(v -> {
                     if (payListener != null) payListener.onPay(item);
                 });
@@ -114,18 +123,41 @@ public class MedicalHistoryAdapter extends RecyclerView.Adapter<MedicalHistoryAd
         }
 
         private void configurePaymentBadge(TextView badge, String status, String method) {
-            badge.setPadding(16, 6, 16, 6);
-            badge.setTextSize(12f);
+            Context ctx = badge.getContext();
             if ("PAID".equals(status)) {
-                String methodText = "VIETQR".equals(method) ? "MÃ VIETQR" : "TIỀN MẶT";
+                String methodText = "VIETQR".equals(method) ? "VIETQR" : "TIỀN MẶT";
                 badge.setText("ĐÃ TT (" + methodText + ")");
-                badge.setTextColor(Color.parseColor("#15803D"));
-                badge.setBackgroundColor(Color.parseColor("#DCFCE7"));
+                badge.setBackgroundResource(R.drawable.bg_stitch_pill_secondary);
+                badge.setTextColor(ContextCompat.getColor(ctx, R.color.stitch_on_secondary_container));
             } else {
                 badge.setText("CHƯA THANH TOÁN");
-                badge.setTextColor(Color.parseColor("#B91C1C"));
-                badge.setBackgroundColor(Color.parseColor("#FEE2E2"));
+                badge.setBackgroundResource(R.drawable.bg_stitch_pill_error);
+                badge.setTextColor(ContextCompat.getColor(ctx, R.color.stitch_on_error_container));
             }
+        }
+
+        private void showPrescriptionZoomDialog(Context context, String imageUrl, String petName) {
+            float density = context.getResources().getDisplayMetrics().density;
+            int pad = Math.round(16 * density);
+            int height = Math.round(360 * density);
+
+            LinearLayout box = new LinearLayout(context);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setGravity(Gravity.CENTER);
+            box.setPadding(pad, pad, pad, pad);
+
+            ImageView ivZoom = new ImageView(context);
+            ivZoom.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, height));
+            ivZoom.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            Glide.with(context).load(imageUrl).into(ivZoom);
+            box.addView(ivZoom);
+
+            new AlertDialog.Builder(context)
+                    .setTitle("Đơn thuốc: " + petName)
+                    .setView(box)
+                    .setPositiveButton("Đóng", null)
+                    .show();
         }
     }
 }

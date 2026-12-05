@@ -1,7 +1,6 @@
 package com.example.healthy_pet.adapters;
 
-import android.content.res.Configuration;
-import android.graphics.Color;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +8,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.healthy_pet.R;
@@ -21,10 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Adapter hiển thị thẻ chi nhánh chi tiết dành cho User (dùng cho cả Top 5 sổ xuống
- * và Thẻ lớn trượt xem tất cả chi nhánh).
- * Thống nhất 1 tông màu xanh ngọc (Emerald), làm nổi bật rõ viền & nền thẻ đang chọn,
- * tương thích hoàn toàn cả Light Mode và Dark Mode.
+ * Adapter hiển thị thẻ chi nhánh chuẩn Google Stitch dành cho User
+ * (dùng chung cho Top 5 sổ xuống và BottomSheet xem tất cả chi nhánh).
+ * Tự động thích ứng Light Mode & Dark Mode qua hệ token stitch_*.
  */
 public class UserClinicCardAdapter extends RecyclerView.Adapter<UserClinicCardAdapter.ViewHolder> {
 
@@ -74,41 +73,36 @@ public class UserClinicCardAdapter extends RecyclerView.Adapter<UserClinicCardAd
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         VetClinic clinic = clinics.get(position);
-        boolean isNight = (holder.itemView.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        Context context = holder.itemView.getContext();
 
         boolean isSelected = selectedClinicId != null
                 && clinic.getId() != null
                 && selectedClinicId.equals(clinic.getId());
 
-        float density = holder.itemView.getResources().getDisplayMetrics().density;
+        float density = context.getResources().getDisplayMetrics().density;
 
-        // Xác định thứ hạng chi nhánh để hiển thị Badge phân biệt rõ ràng
         int rank = (clinic.getId() != null && rankByClinicId.containsKey(clinic.getId()))
                 ? rankByClinicId.get(clinic.getId())
                 : (position + 1);
 
-        if (rank == 1) {
-            holder.tvRankBadge.setText("🏆 Top 1 Yêu thích");
-        } else if (rank <= 5) {
-            holder.tvRankBadge.setText("⭐ Top " + rank + " Yêu thích");
+        if (rank <= 5) {
+            holder.tvRankBadge.setText("Top " + rank + " Yêu thích");
         } else {
-            holder.tvRankBadge.setText("🏥 Chi nhánh #" + rank);
+            holder.tvRankBadge.setText("Chi nhánh #" + rank);
         }
-        holder.tvRankBadge.setTextColor(Color.parseColor(isNight ? "#6EE7B7" : "#047857"));
+        holder.tvRankBadge.setBackgroundResource(R.drawable.bg_stitch_pill_secondary);
+        holder.tvRankBadge.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_secondary_container));
 
-        // Trạng thái thẻ đang được chọn trên bản đồ
         if (isSelected) {
             holder.tvSelectedBadge.setVisibility(View.VISIBLE);
-            holder.tvSelectedBadge.setTextColor(Color.parseColor(isNight ? "#A5B4FC" : "#4F46E5"));
-            holder.cardRoot.setStrokeWidth((int) (2.2f * density));
-            holder.cardRoot.setStrokeColor(Color.parseColor("#10B981"));
-            holder.cardRoot.setCardBackgroundColor(Color.parseColor(isNight ? "#16302B" : "#F0FDF4"));
+            holder.cardRoot.setStrokeWidth(Math.max(2, Math.round(1.8f * density)));
+            holder.cardRoot.setStrokeColor(ContextCompat.getColor(context, R.color.stitch_primary));
+            holder.cardRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.stitch_surface_low));
         } else {
             holder.tvSelectedBadge.setVisibility(View.GONE);
-            holder.cardRoot.setStrokeWidth((int) (1.2f * density));
-            holder.cardRoot.setStrokeColor(Color.parseColor(isNight ? "#3394A3B8" : "#2664748B"));
-            holder.cardRoot.setCardBackgroundColor(Color.parseColor(isNight ? "#1E293B" : "#FFFFFF"));
+            holder.cardRoot.setStrokeWidth(Math.max(1, Math.round(1f * density)));
+            holder.cardRoot.setStrokeColor(ContextCompat.getColor(context, R.color.stitch_outline_variant));
+            holder.cardRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.stitch_surface_card));
         }
 
         String name = clinic.getName() != null && !clinic.getName().trim().isEmpty()
@@ -125,13 +119,13 @@ public class UserClinicCardAdapter extends RecyclerView.Adapter<UserClinicCardAd
                 : "Chưa có số";
 
         holder.tvName.setText(name);
-        holder.tvAddress.setText("📍 " + address);
-        holder.tvHours.setText("🕒 " + hours);
-        holder.tvPhone.setText("📞 " + phone);
-        holder.tvPhone.setTextColor(Color.parseColor(isNight ? "#34D399" : "#059669"));
+        holder.tvAddress.setText(address);
+        holder.tvHours.setText("Giờ mở: " + hours);
+        holder.tvPhone.setText(phone);
+        holder.tvPhone.setTextColor(ContextCompat.getColor(context, R.color.stitch_primary));
 
         if (clinic.getImageUrl() != null && !clinic.getImageUrl().trim().isEmpty()) {
-            Glide.with(holder.itemView.getContext())
+            Glide.with(context)
                     .load(clinic.getImageUrl().trim())
                     .placeholder(R.drawable.ic_clinic_building)
                     .error(R.drawable.ic_clinic_building)

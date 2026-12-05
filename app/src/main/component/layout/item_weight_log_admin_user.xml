@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardBackgroundColor="@color/stitch_surface_low"
     app:cardCornerRadius="12dp"
-    app:cardElevation="1dp"
-    app:strokeColor="#3364748B"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/stitch_outline_variant"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -34,7 +34,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="14.5 kg"
-                    android:textColor="@color/emerald_700"
+                    android:textColor="@color/stitch_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -43,8 +43,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
+                    android:fontFamily="monospace"
                     android:text="2026-10-15"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textColor="@color/stitch_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -54,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Tăng cân đều sau tẩy giun"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textColor="@color/stitch_on_surface_variant"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -74,10 +75,11 @@
             android:paddingVertical="0dp"
             android:text="Sửa"
             android:textAllCaps="false"
-            android:textColor="@color/indigo_600"
+            android:textColor="@color/stitch_primary"
             android:textSize="12sp"
+            android:textStyle="bold"
             app:cornerRadius="16dp"
-            app:strokeColor="@color/indigo_600" />
+            app:strokeColor="@color/stitch_primary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnItemWeightDelete"
@@ -95,9 +97,10 @@
             android:paddingVertical="0dp"
             android:text="Xóa"
             android:textAllCaps="false"
-            android:textColor="@color/red_600"
+            android:textColor="@color/stitch_error"
             android:textSize="12sp"
+            android:textStyle="bold"
             app:cornerRadius="16dp"
-            app:strokeColor="@color/red_600" />
+            app:strokeColor="@color/stitch_error" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

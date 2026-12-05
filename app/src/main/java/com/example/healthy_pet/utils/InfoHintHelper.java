@@ -1,7 +1,6 @@
 package com.example.healthy_pet.utils;
 
 import android.content.Context;
-import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -23,14 +22,14 @@ import android.widget.PopupWindow;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import com.example.healthy_pet.R;
 import java.lang.ref.WeakReference;
 
 /**
- * Tiện ích dùng chung cho nút tròn "!" đặt sát bên phải tiêu đề in đậm
- * và hiển thị thẻ chú thích nổi (PopupWindow) neo bên trên nút "!".
- * - Đo kích thước theo chế độ EXACTLY và truyền chiều rộng/chiều cao tường minh vào PopupWindow.
- * - Không làm xê dịch hay ảnh hưởng bố cục các thành phần UI khác.
- * - Đồng bộ màu sắc theo vai trò (Emerald cho User, Indigo cho Admin) và Light/Dark Mode.
+ * Tiện ích dùng chung cho nút tròn "i" đặt sát mép phải tiêu đề/thẻ chuẩn Google Stitch
+ * và hiển thị thẻ chú thích nổi (PopupWindow) neo bên trên/bên dưới nút "i".
+ * Thích ứng tự động với cả Light Mode và Dark Mode thông qua hệ token stitch_*.
  */
 public final class InfoHintHelper {
 
@@ -62,7 +61,7 @@ public final class InfoHintHelper {
         }
 
         triggerView.setVisibility(View.VISIBLE);
-        triggerView.setContentDescription("Xem chú thích tính năng");
+        triggerView.setContentDescription("Thông tin hướng dẫn");
 
         triggerView.setOnClickListener(v -> {
             PopupWindow current = activePopupRef != null ? activePopupRef.get() : null;
@@ -74,7 +73,7 @@ public final class InfoHintHelper {
             if (lastAnchor == v && (SystemClock.uptimeMillis() - lastDismissUptimeMs) < 220L) {
                 return;
             }
-            showFloatingHintPopup(v, hintMessage.toString().trim(), isAdminRole);
+            showFloatingHintPopup(v, hintMessage.toString().trim());
         });
 
         triggerView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -96,71 +95,53 @@ public final class InfoHintHelper {
     }
 
     /**
-     * Trang trí nút dấu chấm than (!) hình tròn nhỏ gọn đồng bộ màu vai trò & Light/Dark Mode.
+     * Trang trí nút thông tin tròn "i" theo đúng mẫu Google Stitch.
      */
     private static void styleTriggerBadge(@NonNull View view, boolean isAdmin, boolean onSolidBanner) {
         Context context = view.getContext();
-        boolean isNight = isNightMode(context);
 
         int bgColor;
         int strokeColor;
         int textColor;
 
         if (onSolidBanner) {
-            bgColor = Color.parseColor("#2EFFFFFF");
-            strokeColor = Color.parseColor("#D9FFFFFF");
+            bgColor = Color.parseColor("#29FFFFFF");
+            strokeColor = Color.parseColor("#66FFFFFF");
             textColor = Color.WHITE;
-        } else if (isAdmin) {
-            bgColor = Color.parseColor(isNight ? "#1E2642" : "#EEF2FF");
-            strokeColor = Color.parseColor(isNight ? "#818CF8" : "#6366F1");
-            textColor = Color.parseColor(isNight ? "#A5B4FC" : "#4338CA");
         } else {
-            bgColor = Color.parseColor(isNight ? "#13382F" : "#ECFDF5");
-            strokeColor = Color.parseColor(isNight ? "#34D399" : "#10B981");
-            textColor = Color.parseColor(isNight ? "#6EE7B7" : "#047857");
+            bgColor = ContextCompat.getColor(context, R.color.stitch_surface_low);
+            strokeColor = ContextCompat.getColor(context, R.color.stitch_outline_variant);
+            textColor = ContextCompat.getColor(context, R.color.stitch_primary);
         }
 
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
         circle.setColor(bgColor);
-        circle.setStroke(Math.max(1, dp(context, 1.3f)), strokeColor);
+        circle.setStroke(Math.max(1, dp(context, 1f)), strokeColor);
         view.setBackground(circle);
 
         if (view instanceof TextView) {
             TextView tv = (TextView) view;
-            tv.setText("!");
+            tv.setText("i");
             tv.setTextColor(textColor);
-            tv.setTypeface(Typeface.DEFAULT_BOLD);
+            tv.setTypeface(Typeface.create("serif", Typeface.BOLD_ITALIC));
             tv.setGravity(Gravity.CENTER);
             tv.setIncludeFontPadding(false);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         }
     }
 
-    /**
-     * Hiển thị thẻ chú thích nổi ưu tiên neo phía trên nút "!" (nổi neo bên trên),
-     * tự động đảo xuống ngay bên dưới nếu nút "!" quá sát mép trên màn hình để không bị cắt khuất.
-     */
     private static void showFloatingHintPopup(@NonNull View anchor,
-                                              @NonNull String message,
-                                              boolean isAdmin) {
+                                              @NonNull String message) {
         Context context = anchor.getContext();
         if (context == null) return;
 
-        boolean isNight = isNightMode(context);
-
-        int surfaceColor = Color.parseColor(isNight ? "#1E293B" : "#FFFFFF");
-        int borderColor = isAdmin
-                ? Color.parseColor(isNight ? "#80818CF8" : "#596366F1")
-                : Color.parseColor(isNight ? "#8034D399" : "#5910B981");
-        int accentBarColor = isAdmin
-                ? Color.parseColor(isNight ? "#818CF8" : "#6366F1")
-                : Color.parseColor(isNight ? "#34D399" : "#10B981");
-        int headerLabelColor = isAdmin
-                ? Color.parseColor(isNight ? "#A5B4FC" : "#4F46E5")
-                : Color.parseColor(isNight ? "#6EE7B7" : "#059669");
-        int bodyTextColor = Color.parseColor(isNight ? "#F1F5F9" : "#1E293B");
-        int closeIconColor = Color.parseColor(isNight ? "#94A3B8" : "#64748B");
+        int surfaceColor = ContextCompat.getColor(context, R.color.stitch_surface_card);
+        int borderColor = ContextCompat.getColor(context, R.color.stitch_outline_variant);
+        int accentBarColor = ContextCompat.getColor(context, R.color.stitch_primary);
+        int headerLabelColor = ContextCompat.getColor(context, R.color.stitch_primary);
+        int bodyTextColor = ContextCompat.getColor(context, R.color.stitch_on_surface);
+        int closeIconColor = ContextCompat.getColor(context, R.color.stitch_on_surface_variant);
 
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
         int screenW = dm.widthPixels;
@@ -172,10 +153,9 @@ public final class InfoHintHelper {
 
         int padLeft = dp(context, 18f);
         int padRight = dp(context, 12f);
-        int padTop = dp(context, 8f);
-        int padBottom = dp(context, 9f);
+        int padTop = dp(context, 9f);
+        int padBottom = dp(context, 10f);
 
-        // Khối thẻ chính vẽ sẵn thanh nhấn màu dọc bên trái (không dùng MATCH_PARENT child)
         CardBubbleLayout cardBox = new CardBubbleLayout(context, accentBarColor);
         cardBox.setOrientation(LinearLayout.VERTICAL);
         cardBox.setPadding(padLeft, padTop, padRight, padBottom);
@@ -187,16 +167,15 @@ public final class InfoHintHelper {
         cardBg.setStroke(Math.max(1, dp(context, 1.2f)), borderColor);
         cardBox.setBackground(cardBg);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            cardBox.setElevation(dp(context, 5f));
+            cardBox.setElevation(dp(context, 6f));
         }
 
-        // Hàng tiêu đề nhỏ gọn (FrameLayout không dùng weight=1)
         FrameLayout headerRow = new FrameLayout(context);
         headerRow.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView tvTagLabel = new TextView(context);
-        tvTagLabel.setText("💡 Chú thích");
+        tvTagLabel.setText("Thông tin hướng dẫn");
         tvTagLabel.setTextColor(headerLabelColor);
         tvTagLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         tvTagLabel.setTypeface(Typeface.DEFAULT_BOLD);
@@ -223,15 +202,14 @@ public final class InfoHintHelper {
         tvBody.setLineSpacing(dp(context, 2f), 1.0f);
         LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bodyLp.topMargin = dp(context, 3f);
+        bodyLp.topMargin = dp(context, 4f);
         tvBody.setLayoutParams(bodyLp);
 
         cardBox.addView(headerRow);
         cardBox.addView(tvBody);
 
-        // Tính chiều rộng chuẩn tường minh cho thẻ chú thích (216dp -> tối đa 288dp)
-        int maxCardW = Math.min(screenW - dp(context, 32f), dp(context, 288f));
-        int minCardW = Math.min(maxCardW, dp(context, 216f));
+        int maxCardW = Math.min(screenW - dp(context, 32f), dp(context, 292f));
+        int minCardW = Math.min(maxCardW, dp(context, 220f));
         int naturalTextW = Math.round(tvBody.getPaint().measureText(message)) + padLeft + padRight + dp(context, 6f);
         int cardW = Math.max(minCardW, Math.min(maxCardW, naturalTextW));
         int popupW = cardW + (outerPadH * 2);
@@ -261,7 +239,6 @@ public final class InfoHintHelper {
         rootWrapper.addView(cardBox);
         rootWrapper.addView(bottomArrow);
 
-        // Đo kích thước theo chế độ EXACTLY để không bao giờ bị bóp ngang hoặc kéo giãn dọc
         int exactWidthSpec = View.MeasureSpec.makeMeasureSpec(popupW, View.MeasureSpec.EXACTLY);
         int unspecifiedHeightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
         rootWrapper.measure(exactWidthSpec, unspecifiedHeightSpec);
@@ -286,7 +263,7 @@ public final class InfoHintHelper {
         }
 
         int screenMargin = dp(context, 12f);
-        int popupX = anchorCenterX - (int) (popupW * 0.65f);
+        int popupX = anchorCenterX - (int) (popupW * 0.72f);
         if (popupX < screenMargin) {
             popupX = screenMargin;
         }
@@ -294,7 +271,6 @@ public final class InfoHintHelper {
             popupX = Math.max(screenMargin, screenW - screenMargin - popupW);
         }
 
-        // Căn mũi nhọn của bong bóng trỏ thẳng vào tâm nút "!"
         int arrowLeftInsideRoot = anchorCenterX - popupX - outerPadH - (arrowW / 2);
         int minArrowLeft = dp(context, 16f);
         int maxArrowLeft = Math.max(minArrowLeft, cardW - arrowW - dp(context, 16f));
@@ -305,19 +281,18 @@ public final class InfoHintHelper {
             bottomArrowLp.leftMargin = arrowLeftInsideRoot;
             bottomArrow.setLayoutParams(bottomArrowLp);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                bottomArrow.setElevation(dp(context, 5.2f));
+                bottomArrow.setElevation(dp(context, 6.2f));
             }
         } else {
             topArrowLp.leftMargin = arrowLeftInsideRoot;
             topArrow.setLayoutParams(topArrowLp);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                topArrow.setElevation(dp(context, 5.2f));
+                topArrow.setElevation(dp(context, 6.2f));
             }
         }
 
         int popupY = showAbove ? preferredAboveY : (anchorBottomY - dp(context, 1f));
 
-        // Truyền cả popupW và popupH tường minh để WindowManager dựng đúng khung nhỏ gọn
         final PopupWindow popupWindow = new PopupWindow(rootWrapper, popupW, popupH, true);
         popupWindow.setOutsideTouchable(true);
         popupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -336,12 +311,6 @@ public final class InfoHintHelper {
         popupWindow.showAtLocation(anchor, Gravity.NO_GRAVITY, popupX, popupY);
     }
 
-    private static boolean isNightMode(@NonNull Context context) {
-        int mode = context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK;
-        return mode == Configuration.UI_MODE_NIGHT_YES;
-    }
-
     private static int getStatusBarHeight(@NonNull Context context) {
         int resId = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
         if (resId > 0) {
@@ -354,10 +323,6 @@ public final class InfoHintHelper {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
-    /**
-     * Khung thẻ bo góc tự vẽ thanh nhấn màu dọc bên trái bằng Canvas,
-     * tránh dùng View con MATCH_PARENT bên trong PopupWindow.
-     */
     private static final class CardBubbleLayout extends LinearLayout {
         private final Paint stripPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF stripRect = new RectF();
@@ -388,9 +353,6 @@ public final class InfoHintHelper {
         }
     }
 
-    /**
-     * Mũi nhọn tam giác nhỏ nối liền thân thẻ chú thích với nút tròn "!".
-     */
     private static final class PointerTriangleView extends View {
         private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);

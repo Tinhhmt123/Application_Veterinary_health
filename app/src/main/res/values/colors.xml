@@ -1,25 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="slate_600">#475569</color>
-    <color name="emerald_50">#ECFDF5</color>
-    <color name="emerald_100">#D1FAE5</color>
-    <color name="emerald_500">#10B981</color>
-    <color name="emerald_600">#059669</color>
-    <color name="emerald_700">#047857</color>
-    <color name="indigo_600">#4F46E5</color>
-    <color name="indigo_800">#3730A3</color>
-    <color name="amber_500">#F59E0B</color>
-    <color name="red_600">#DC2626</color>
-    <color name="slate_50">#F8FAFC</color>
-    <color name="slate_100">#F1F5F9</color>
-    <color name="slate_500">#64748B</color>
-    <color name="slate_800">#1E293B</color>
-    <color name="slate_900">#0F172A</color>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#059669</color>
-    <color name="purple_700">#047857</color>
-    <color name="teal_200">#10B981</color>
-    <color name="teal_700">#047857</color>
+    <!-- ==================== HỆ THỐNG MÀU GOOGLE STITCH (LIGHT MODE) ==================== -->
+    <color name="stitch_primary">#005C55</color>
+    <color name="stitch_on_primary">#FFFFFF</color>
+    <color name="stitch_primary_solid">#005C55</color>
+    <color name="stitch_on_primary_solid">#FFFFFF</color>
+    <color name="stitch_primary_container">#0F766E</color>
+    <color name="stitch_on_primary_container">#A3FAEF</color>
+
+    <color name="stitch_secondary">#466460</color>
+    <color name="stitch_on_secondary">#FFFFFF</color>
+    <color name="stitch_secondary_container">#C5E6E1</color>
+    <color name="stitch_on_secondary_container">#0B4F49</color>
+
+    <color name="stitch_tertiary">#7F4025</color>
+    <color name="stitch_on_tertiary">#FFFFFF</color>
+    <color name="stitch_tertiary_container">#FFE5DB</color>
+    <color name="stitch_on_tertiary_container">#7F4025</color>
+
+    <color name="stitch_error">#BA1A1A</color>
+    <color name="stitch_error_solid">#BA1A1A</color>
+    <color name="stitch_on_error">#FFFFFF</color>
+    <color name="stitch_error_container">#FFDAD6</color>
+    <color name="stitch_on_error_container">#93000A</color>
+
+    <!-- Nền & Bề mặt thẻ -->
+    <color name="stitch_surface">#F7FAF8</color>
+    <color name="stitch_surface_card">#FFFFFF</color>
+    <color name="stitch_surface_low">#F1F4F3</color>
+    <color name="stitch_surface_container">#EBEFED</color>
+    <color name="stitch_surface_high">#E5E9E7</color>
+
+    <!-- Chữ & Đường viền -->
+    <color name="stitch_on_surface">#181C1C</color>
+    <color name="stitch_on_surface_variant">#3E4947</color>
+    <color name="stitch_outline">#6E7977</color>
+    <color name="stitch_outline_variant">#CBD6D3</color>
+    <color name="stitch_divider">#E2EAE8</color>
+
+    <!-- Header & Banner phân biệt rõ vai trò USER / ADMIN -->
+    <color name="stitch_header_user">#005C55</color>
+    <color name="stitch_header_user_action">#0F766E</color>
+    <color name="stitch_header_user_sub">#A3FAEF</color>
+    <color name="stitch_status_bar">#004842</color>
+
+    <color name="stitch_header_admin">#2D3130</color>
+    <color name="stitch_header_admin_action">#3E4947</color>
+    <color name="stitch_header_admin_sub">#BDC9C6</color>
+    <color name="stitch_admin_badge_bg">#005C55</color>
+    <color name="stitch_admin_badge_text">#FFFFFF</color>
+    <color name="stitch_header_admin_border">#2D3130</color>
+
+    <!-- Thanh điều hướng dưới phẳng kiểu Stitch (Material 3 Pill) -->
+    <color name="stitch_nav_bg">#FFFFFF</color>
+    <color name="stitch_nav_pill">#C5E6E1</color>
+    <color name="stitch_nav_active">#005C55</color>
+    <color name="stitch_nav_inactive">#44504E</color>
+    <color name="stitch_nav_divider">#D3DDD9</color>
+
+    <!-- Chat AI bong bóng -->
+    <color name="stitch_chat_bot_bg">#FFFFFF</color>
+    <color name="stitch_chat_bot_stroke">#CBD6D3</color>
+    <color name="stitch_chat_user_bg">#005C55</color>
+    <color name="stitch_chat_user_text">#FFFFFF</color>
+
+    <!-- ==================== MÃ MÀU TƯƠNG THÍCH NGƯỢC ==================== -->
+    <color name="emerald_50">#E8F5F2</color>
+    <color name="emerald_100">#C5E6E1</color>
+    <color name="emerald_500">#0F766E</color>
+    <color name="emerald_600">#005C55</color>
+    <color name="emerald_700">#004B45</color>
+    <color name="indigo_600">#2D3130</color>
+    <color name="indigo_800">#1F2322</color>
+    <color name="amber_500">#9C573A</color>
+    <color name="red_600">#BA1A1A</color>
+    <color name="slate_50">#F7FAF8</color>
+    <color name="slate_100">#F1F4F3</color>
+    <color name="slate_500">#6E7977</color>
+    <color name="slate_600">#3E4947</color>
+    <color name="slate_800">#181C1C</color>
+    <color name="slate_900">#101414</color>
+    <color name="purple_200">#80D5CB</color>
+    <color name="purple_500">#005C55</color>
+    <color name="purple_700">#004842</color>
+    <color name="teal_200">#80D5CB</color>
+    <color name="teal_700">#005C55</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

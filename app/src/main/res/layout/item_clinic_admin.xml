@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardBackgroundColor="@color/stitch_surface_card"
     app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeColor="#3364748B"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/stitch_outline_variant"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -18,12 +18,12 @@
         android:padding="14dp">
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            app:cardBackgroundColor="@color/emerald_50"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            app:cardBackgroundColor="@color/stitch_secondary_container"
             app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
-            app:strokeColor="#334F46E5"
+            app:strokeColor="@color/stitch_outline_variant"
             app:strokeWidth="1dp">
 
             <ImageView
@@ -47,26 +47,30 @@
                 android:id="@+id/tvClinicName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Healthy Pet Quận 1"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="16sp"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="15.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvClinicAddress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="13sp" />
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/stitch_on_surface_variant"
+                android:textSize="12.5sp" />
 
             <TextView
                 android:id="@+id/tvClinicPhone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@color/emerald_500"
-                android:textSize="13sp"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -74,18 +78,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textColor="@color/stitch_on_surface_variant"
                 android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvClinicLatLng"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/bg_badge_indigo"
-                android:paddingHorizontal="8dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_stitch_pill_secondary"
+                android:fontFamily="monospace"
+                android:paddingHorizontal="9dp"
                 android:paddingVertical="2dp"
-                android:textColor="@color/indigo_600"
+                android:textColor="@color/stitch_on_secondary_container"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -98,24 +103,26 @@
 
             <ImageButton
                 android:id="@+id/btnEditClinic"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_badge_indigo"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_stitch_pill_secondary"
                 android:contentDescription="Sửa chi nhánh"
-                android:padding="8dp"
-                android:src="@android:drawable/ic_menu_edit"
-                app:tint="@color/indigo_600" />
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ms_edit"
+                app:tint="@color/stitch_on_secondary_container" />
 
             <ImageButton
                 android:id="@+id/btnDeleteClinic"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_badge_red"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_stitch_pill_error"
                 android:contentDescription="Xóa chi nhánh"
-                android:padding="8dp"
-                android:src="@android:drawable/ic_menu_delete"
-                app:tint="@color/red_600" />
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ms_delete"
+                app:tint="@color/stitch_on_error_container" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

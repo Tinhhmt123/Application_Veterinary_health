@@ -16,14 +16,17 @@ import com.example.healthy_pet.models.Pet;
 import com.example.healthy_pet.ui.admin.AdminDashboardFragment;
 import com.example.healthy_pet.ui.admin.Manage_Pet_Admin;
 import com.example.healthy_pet.ui.auth.AccountFragment;
-import com.example.healthy_pet.ui.component.CurvedBottomNavView;
+import com.example.healthy_pet.ui.component.StitchBottomNavView;
 import com.example.healthy_pet.ui.pet.Pet_Detail_Admin_User;
 import java.util.Arrays;
 import java.util.List;
 
 /**
  * Trang chính dành cho ADMIN (gắn với page_admin.xml)
- * Gồm 3 phần: Header (trên) + Content (adminContentContainer ở giữa) + Footer cong (5 mục menu bên dưới)
+ * Gồm 3 phần chuẩn Stitch:
+ * 1. Top App Bar Dark Slate + Badge ADMIN
+ * 2. Content ở giữa (adminContentContainer)
+ * 3. Thanh điều hướng dưới phẳng kiểu Stitch (5 mục)
  */
 public class Page_Admin extends Fragment {
 
@@ -34,7 +37,7 @@ public class Page_Admin extends Fragment {
     private View rootView;
     private View btnAdminOpenDrawer;
     private View btnAdminHeaderBack;
-    private CurvedBottomNavView footerAdmin;
+    private StitchBottomNavView footerAdmin;
     private int selectedTabIndex = 0;
     private String currentTabSubtitle = "Quản lý Khách hàng";
     private OnBackPressedCallback detailBackCallback;
@@ -53,7 +56,6 @@ public class Page_Admin extends Fragment {
             currentTabSubtitle = savedInstanceState.getString(KEY_TAB_SUBTITLE, currentTabSubtitle);
         }
 
-        // 1. Header: Bấm icon 🛡️ hoặc tiêu đề để mở Menu trượt bên trái; bấm ← khi đang xem trang con
         View.OnClickListener openDrawerListener = v -> {
             if (getChildFragmentManager().getBackStackEntryCount() > 0) return;
             if (requireActivity() instanceof MainActivity) {
@@ -80,13 +82,12 @@ public class Page_Admin extends Fragment {
 
         getChildFragmentManager().addOnBackStackChangedListener(this::syncHeaderAndFooterForBackStack);
 
-        // 2. Footer cong + Vòng tròn nổi (5 mục menu nét viền mảnh của Admin)
-        List<CurvedBottomNavView.NavItem> adminNavItems = Arrays.asList(
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_users_outline, "Khách hàng"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_paw_outline, "Thú cưng"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_stethoscope_outline, "Lịch & Đơn"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_clinic_outline, "Chi nhánh"),
-                new CurvedBottomNavView.NavItem(R.drawable.ic_nav_user_outline, "Tài khoản")
+        List<StitchBottomNavView.NavItem> adminNavItems = Arrays.asList(
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_users_outline, "Khách hàng"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_paw_outline, "Thú cưng"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_stethoscope_outline, "Lịch & Đơn"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_clinic_outline, "Chi nhánh"),
+                new StitchBottomNavView.NavItem(R.drawable.ic_nav_user_outline, "Tài khoản")
         );
         footerAdmin.setupTabs(adminNavItems, true, selectedTabIndex);
         footerAdmin.setOnTabSelectedListener(this::selectAdminTab);
@@ -178,9 +179,6 @@ public class Page_Admin extends Fragment {
         }
     }
 
-    /**
-     * Thay đổi nội dung phần Content nằm ở giữa (adminContentContainer)
-     */
     private void setCenterContent(Fragment fragment, String subtitle) {
         if (getChildFragmentManager().getBackStackEntryCount() > 0) {
             getChildFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);

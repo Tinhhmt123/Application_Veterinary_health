@@ -24,9 +24,11 @@ import com.example.healthy_pet.R;
 import com.example.healthy_pet.api.RetrofitClient;
 import com.example.healthy_pet.models.Pet;
 import com.example.healthy_pet.models.User;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.example.healthy_pet.utils.ImageMultipartUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -91,6 +93,9 @@ public class Pet_Form_Admin_User {
         Spinner spOwner = dialogView.findViewById(R.id.spDialogPetOwner);
         currentPreviewImageView = dialogView.findViewById(R.id.ivDialogPetAvatar);
         MaterialButton btnChooseAvatar = dialogView.findViewById(R.id.btnDialogChoosePetAvatar);
+        TextInputLayout tilName = dialogView.findViewById(R.id.tilDialogPetName);
+        TextInputLayout tilSpecies = dialogView.findViewById(R.id.tilDialogPetSpecies);
+        TextInputLayout tilWeight = dialogView.findViewById(R.id.tilDialogPetWeight);
         TextInputEditText etName = dialogView.findViewById(R.id.etDialogPetName);
         TextInputEditText etSpecies = dialogView.findViewById(R.id.etDialogPetSpecies);
         TextInputEditText etBreed = dialogView.findViewById(R.id.etDialogPetBreed);
@@ -101,6 +106,10 @@ public class Pet_Form_Admin_User {
         ProgressBar progressBar = dialogView.findViewById(R.id.progressBarDialogPet);
         MaterialButton btnCancel = dialogView.findViewById(R.id.btnDialogPetCancel);
         MaterialButton btnSave = dialogView.findViewById(R.id.btnDialogPetSave);
+
+        FormErrorHelper.attachAutoClear(tilName, etName);
+        FormErrorHelper.attachAutoClear(tilSpecies, etSpecies);
+        FormErrorHelper.attachAutoClear(tilWeight, etWeight);
 
         dialogView.findViewById(R.id.btnQuickSpeciesDog).setOnClickListener(v -> etSpecies.setText("Chó"));
         dialogView.findViewById(R.id.btnQuickSpeciesCat).setOnClickListener(v -> etSpecies.setText("Mèo"));
@@ -148,6 +157,8 @@ public class Pet_Form_Admin_User {
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnSave.setOnClickListener(v -> {
+            FormErrorHelper.clearAll(tilName, tilSpecies, tilWeight);
+
             Long targetUserId = defaultUserId;
             if (isAdminMode) {
                 int pos = spOwner.getSelectedItemPosition();
@@ -171,13 +182,11 @@ public class Pet_Form_Admin_User {
             String weightRaw = textOf(etWeight).replace(',', '.');
 
             if (name.isEmpty()) {
-                etName.setError("Vui lòng nhập tên thú cưng");
-                etName.requestFocus();
+                FormErrorHelper.showError(tilName, etName, "Vui lòng nhập tên thú cưng");
                 return;
             }
             if (species.isEmpty()) {
-                etSpecies.setError("Vui lòng nhập loài");
-                etSpecies.requestFocus();
+                FormErrorHelper.showError(tilSpecies, etSpecies, "Vui lòng nhập loài");
                 return;
             }
 
@@ -186,13 +195,11 @@ public class Pet_Form_Admin_User {
                 try {
                     weightVal = Double.parseDouble(weightRaw);
                     if (weightVal < 0) {
-                        etWeight.setError("Cân nặng không được âm");
-                        etWeight.requestFocus();
+                        FormErrorHelper.showError(tilWeight, etWeight, "Cân nặng không được âm");
                         return;
                     }
                 } catch (NumberFormatException e) {
-                    etWeight.setError("Cân nặng không hợp lệ");
-                    etWeight.requestFocus();
+                    FormErrorHelper.showError(tilWeight, etWeight, "Cân nặng không hợp lệ");
                     return;
                 }
             }

@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardBackgroundColor="@color/stitch_surface_card"
     app:cardCornerRadius="16dp"
-    app:cardElevation="3dp"
-    app:strokeColor="#1F64748B"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/stitch_outline_variant"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -16,20 +16,31 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header: Pet Name, Date & Payment Status Badge -->
+        <!-- Header: Pet Name, Date & Payment Status Pill Badge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_nav_paw_outline"
+                app:tint="@color/stitch_primary" />
+
             <TextView
                 android:id="@+id/tvPetNameAndDate"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="🐶 LuLu (Poodle) • 2026-10-18"
-                android:textColor="?android:attr/textColorPrimary"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="LuLu • 2026-10-18"
+                android:textColor="@color/stitch_on_surface"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -37,24 +48,29 @@
                 android:id="@+id/tvPaymentBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="#DCFCE7"
+                android:background="@drawable/bg_stitch_pill_secondary"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:text="ĐÃ TT (VIETQR)"
-                android:textColor="#15803D"
-                android:textSize="12sp"
+                android:textColor="@color/stitch_on_secondary_container"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="10dp"
+            android:background="@color/stitch_divider" />
 
         <!-- Symptoms, Diagnosis, Prescription, Cost -->
         <TextView
             android:id="@+id/tvSymptoms"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="🤒 Triệu chứng: Ngứa tai, lắc đầu liên tục"
-            android:textColor="?android:attr/textColorSecondary"
+            android:text="Triệu chứng: Ngứa tai, lắc đầu liên tục"
+            android:textColor="@color/stitch_on_surface_variant"
             android:textSize="13sp" />
 
         <TextView
@@ -62,49 +78,72 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="🩺 Chẩn đoán: Viêm ống tai ngoài do nấm Otodectes"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:text="Chẩn đoán: Viêm ống tai ngoài"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvPrescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="💊 Đơn thuốc: Thuốc nhỏ tai Oridermyl 10g (2 lần/ngày)"
-            android:textColor="?android:attr/textColorSecondary"
+            android:text="Đơn thuốc: Thuốc nhỏ tai Oridermyl 10g (2 lần/ngày)"
+            android:textColor="@color/stitch_on_surface_variant"
             android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tvCost"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="💰 Viện phí: 350.000 đ"
-            android:textColor="@color/emerald_700"
-            android:textSize="14sp"
+            android:layout_marginTop="8dp"
+            android:text="Viện phí: 350.000 đ"
+            android:textColor="@color/stitch_primary"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
-        <!-- Prescription Image Cloudinary -->
-        <ImageView
-            android:id="@+id/ivPrescription"
+        <!-- Prescription Image Cloudinary (chạm để xem phóng to) -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="140dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:scaleType="centerCrop"
-            android:visibility="gone"
-            android:contentDescription="Ảnh đơn thuốc" />
+            app:cardBackgroundColor="@color/stitch_surface_low"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stitch_outline_variant"
+            app:strokeWidth="1dp">
+
+            <ImageView
+                android:id="@+id/ivPrescription"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:contentDescription="Ảnh đơn thuốc"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Payment Action Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPay"
+            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="💳 Thanh toán Viện phí (350.000 đ)"
+            android:layout_height="46dp"
+            android:layout_marginTop="12dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:text="Thanh toán Viện phí (350.000 đ)"
             android:textAllCaps="false"
-            android:textSize="13sp"
-            app:cornerRadius="12dp" />
+            android:textColor="@color/stitch_on_primary_solid"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/stitch_primary_solid"
+            app:cornerRadius="23dp"
+            app:icon="@drawable/ic_ms_payments"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconSize="18dp"
+            app:iconTint="@color/stitch_on_primary_solid" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

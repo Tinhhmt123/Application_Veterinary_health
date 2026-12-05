@@ -22,10 +22,12 @@ import com.example.healthy_pet.MainActivity;
 import com.example.healthy_pet.R;
 import com.example.healthy_pet.api.RetrofitClient;
 import com.example.healthy_pet.models.User;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.example.healthy_pet.utils.ImageMultipartUtils;
 import com.example.healthy_pet.utils.SessionManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import java.io.IOException;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
@@ -43,6 +45,7 @@ public class AccountFragment extends Fragment {
     private ImageView ivProfileAvatar;
     private TextView tvProfileEmail;
     private TextView tvProfileRoleBadge;
+    private TextInputLayout tilProfileFullName;
     private TextInputEditText etProfileFullName;
     private TextInputEditText etProfilePhone;
     private MaterialButton btnChangeAvatar;
@@ -82,12 +85,15 @@ public class AccountFragment extends Fragment {
         ivProfileAvatar = view.findViewById(R.id.ivProfileAvatar);
         tvProfileEmail = view.findViewById(R.id.tvProfileEmail);
         tvProfileRoleBadge = view.findViewById(R.id.tvProfileRoleBadge);
+        tilProfileFullName = view.findViewById(R.id.tilProfileFullName);
         etProfileFullName = view.findViewById(R.id.etProfileFullName);
         etProfilePhone = view.findViewById(R.id.etProfilePhone);
         btnChangeAvatar = view.findViewById(R.id.btnChangeAvatar);
         btnSaveProfile = view.findViewById(R.id.btnSaveProfile);
         btnLogout = view.findViewById(R.id.btnLogout);
         progressBarProfile = view.findViewById(R.id.progressBarProfile);
+
+        FormErrorHelper.attachAutoClear(tilProfileFullName, etProfileFullName);
 
         bindUserSessionToViews();
         refreshUserFromServer();
@@ -119,12 +125,12 @@ public class AccountFragment extends Fragment {
     }
 
     private void handleSaveProfile() {
+        FormErrorHelper.clearAll(tilProfileFullName);
         String fullName = etProfileFullName.getText() != null ? etProfileFullName.getText().toString().trim() : "";
         String phone = etProfilePhone.getText() != null ? etProfilePhone.getText().toString().trim() : "";
 
         if (fullName.isEmpty()) {
-            etProfileFullName.setError("Họ và tên không được để trống");
-            etProfileFullName.requestFocus();
+            FormErrorHelper.showError(tilProfileFullName, etProfileFullName, "Họ và tên không được để trống");
             return;
         }
 
@@ -179,21 +185,22 @@ public class AccountFragment extends Fragment {
         etProfilePhone.setText(sessionManager.getPhoneNumber());
 
         boolean isAdmin = "ADMIN".equalsIgnoreCase(sessionManager.getRole());
-        int primaryColor = ContextCompat.getColor(
-                requireContext(), isAdmin ? R.color.indigo_600 : R.color.emerald_600);
+        int bannerColor = ContextCompat.getColor(
+                requireContext(), isAdmin ? R.color.stitch_header_admin : R.color.stitch_primary_container);
         if (viewProfileBanner != null) {
-            viewProfileBanner.setBackgroundColor(primaryColor);
+            viewProfileBanner.setBackgroundColor(bannerColor);
         }
-        btnSaveProfile.setBackgroundTintList(ColorStateList.valueOf(primaryColor));
+        btnSaveProfile.setBackgroundTintList(
+                ContextCompat.getColorStateList(requireContext(), R.color.stitch_primary_solid));
 
         if (isAdmin) {
-            tvProfileRoleBadge.setText("Quản trị viên");
+            tvProfileRoleBadge.setText("Quản trị viên • ADMIN");
             tvProfileRoleBadge.setBackgroundResource(R.drawable.bg_badge_indigo);
-            tvProfileRoleBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.indigo_600));
+            tvProfileRoleBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.stitch_admin_badge_text));
         } else {
             tvProfileRoleBadge.setText("Khách hàng");
-            tvProfileRoleBadge.setBackgroundResource(R.drawable.bg_pet_weight_badge);
-            tvProfileRoleBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.emerald_700));
+            tvProfileRoleBadge.setBackgroundResource(R.drawable.bg_stitch_pill_secondary);
+            tvProfileRoleBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.stitch_on_secondary_container));
         }
 
         String avatarUrl = sessionManager.getAvatarUrl();

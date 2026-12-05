@@ -5,21 +5,24 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import com.bumptech.glide.Glide;
+import com.example.healthy_pet.R;
 import com.example.healthy_pet.models.MedicalHistory;
 import com.example.healthy_pet.utils.CurrencyUtils;
 import java.math.BigDecimal;
 
 /**
  * [Concrete Strategy 1] Chiến lược thanh toán chuyển khoản Ngân hàng qua mã VietQR động.
- * Tự động tạo link ảnh QR từ img.vietqr.io khớp với số tiền cost DECIMAL(18, 0) để tải bằng Glide.
- * Tự build View preview (QR code + thông tin ngân hàng) theo đúng Strategy Pattern.
+ * Giao diện preview tự mô phỏng đồng bộ chuẩn Google Stitch Light/Dark.
  */
 public class VietQrPaymentStrategy implements PaymentStrategy {
 
@@ -59,30 +62,46 @@ public class VietQrPaymentStrategy implements PaymentStrategy {
         String amountFormatted = CurrencyUtils.formatVND(medicalHistory.getCost());
         String qrUrl = buildPaymentInfoOrQrUrl(medicalHistory);
         float density = context.getResources().getDisplayMetrics().density;
-        int pad = (int) (18 * density);
+        int pad = Math.round(18 * density);
 
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.VERTICAL);
         container.setGravity(Gravity.CENTER_HORIZONTAL);
-        container.setPadding(pad, pad / 2, pad, pad / 2);
+        container.setPadding(pad, Math.round(12 * density), pad, Math.round(8 * density));
 
-        // Hướng dẫn quét mã
+        TextView tvAmountBadge = new TextView(context);
+        tvAmountBadge.setText("Số tiền: " + amountFormatted + "  •  CK: HPET" + medicalHistory.getId());
+        tvAmountBadge.setTextSize(13f);
+        tvAmountBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        tvAmountBadge.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_secondary_container));
+        tvAmountBadge.setBackgroundResource(R.drawable.bg_stitch_pill_secondary);
+        tvAmountBadge.setPadding(Math.round(14 * density), Math.round(6 * density),
+                Math.round(14 * density), Math.round(6 * density));
+        container.addView(tvAmountBadge);
+
         TextView tvGuide = new TextView(context);
-        tvGuide.setText("Quét mã VietQR bên dưới bằng ứng dụng Ngân hàng:\n• Số tiền: "
-                + amountFormatted + "\n• Nội dung CK: HPET" + medicalHistory.getId());
-        tvGuide.setTextSize(14f);
-        tvGuide.setPadding(0, 0, 0, pad / 2);
+        tvGuide.setText("Mở ứng dụng Ngân hàng bất kỳ và quét mã VietQR bên dưới:");
+        tvGuide.setTextSize(13f);
+        tvGuide.setGravity(Gravity.CENTER);
+        tvGuide.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_surface_variant));
+        tvGuide.setPadding(0, Math.round(10 * density), 0, Math.round(10 * density));
         container.addView(tvGuide);
 
-        // Ảnh QR code
         ImageView ivQr = new ImageView(context);
-        int qrSize = (int) (240 * density);
+        int qrSize = Math.round(236 * density);
         LinearLayout.LayoutParams qrParams = new LinearLayout.LayoutParams(qrSize, qrSize);
         qrParams.gravity = Gravity.CENTER_HORIZONTAL;
         ivQr.setLayoutParams(qrParams);
         ivQr.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        ivQr.setBackgroundColor(Color.WHITE);
-        int qrPad = (int) (8 * density);
+
+        GradientDrawable qrFrame = new GradientDrawable();
+        qrFrame.setColor(Color.WHITE);
+        qrFrame.setCornerRadius(16 * density);
+        qrFrame.setStroke(Math.max(1, Math.round(1.2f * density)),
+                ContextCompat.getColor(context, R.color.stitch_outline_variant));
+        ivQr.setBackground(qrFrame);
+
+        int qrPad = Math.round(10 * density);
         ivQr.setPadding(qrPad, qrPad, qrPad, qrPad);
 
         Bitmap fallbackQr = createFallbackQrBitmap(400);
@@ -94,12 +113,13 @@ public class VietQrPaymentStrategy implements PaymentStrategy {
                 .into(ivQr);
         container.addView(ivQr);
 
-        // Thông tin ngân hàng
         TextView tvBankInfo = new TextView(context);
         tvBankInfo.setText("Vietcombank (VCB) • " + ACCOUNT_NO + " • " + ACCOUNT_NAME);
         tvBankInfo.setTextSize(12f);
+        tvBankInfo.setTypeface(Typeface.DEFAULT_BOLD);
+        tvBankInfo.setTextColor(ContextCompat.getColor(context, R.color.stitch_primary));
         tvBankInfo.setGravity(Gravity.CENTER);
-        tvBankInfo.setPadding(0, pad / 2, 0, 0);
+        tvBankInfo.setPadding(0, Math.round(10 * density), 0, 0);
         container.addView(tvBankInfo);
 
         return container;
@@ -116,8 +136,6 @@ public class VietQrPaymentStrategy implements PaymentStrategy {
         return "Đã hoàn thành thanh toán VietQR!";
     }
 
-    // ── Fallback QR bitmap ──────────────────────────────────────
-
     private Bitmap createFallbackQrBitmap(int sizePx) {
         int grid = 21;
         Bitmap bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
@@ -125,7 +143,7 @@ public class VietQrPaymentStrategy implements PaymentStrategy {
         canvas.drawColor(Color.WHITE);
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(Color.parseColor("#0F172A"));
+        paint.setColor(Color.parseColor("#181C1C"));
         float cell = (float) sizePx / (grid + 2);
 
         boolean[][] pattern = new boolean[grid][grid];
@@ -159,4 +177,3 @@ public class VietQrPaymentStrategy implements PaymentStrategy {
         }
     }
 }
-

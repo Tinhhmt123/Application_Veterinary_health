@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Adapter hiển thị danh sách khách hàng cho Quản trị viên (gắn với item_user_admin.xml).
- * Hỗ trợ tìm kiếm và bấm nút Khóa / Mở khóa tài khoản (is_active).
+ * Adapter hiển thị danh sách khách hàng cho Quản trị viên chuẩn Google Stitch
+ * (adminquanlykhachhang_update2.html), thích ứng hoàn toàn Light Mode & Dark Mode.
  */
 public class UserAdminAdapter extends RecyclerView.Adapter<UserAdminAdapter.UserViewHolder> {
 
@@ -70,7 +70,6 @@ public class UserAdminAdapter extends RecyclerView.Adapter<UserAdminAdapter.User
                 : "Chưa có SĐT";
         holder.tvItemUserPhone.setText("SĐT: " + phone);
 
-        // Hiển thị Avatar tròn từ Cloudinary
         if (user.getAvatarUrl() != null && !user.getAvatarUrl().isEmpty()) {
             ImageMultipartUtils.loadCircularAvatar(context, user.getAvatarUrl(), holder.ivItemUserAvatar);
         } else {
@@ -81,36 +80,35 @@ public class UserAdminAdapter extends RecyclerView.Adapter<UserAdminAdapter.User
         if (isAdmin) {
             holder.tvItemUserRole.setText("ADMIN");
             holder.tvItemUserRole.setBackgroundResource(R.drawable.bg_badge_indigo);
-            holder.tvItemUserRole.setTextColor(ContextCompat.getColor(context, R.color.indigo_600));
+            holder.tvItemUserRole.setTextColor(ContextCompat.getColor(context, R.color.stitch_admin_badge_text));
         } else {
             holder.tvItemUserRole.setText("Khách hàng");
             holder.tvItemUserRole.setBackgroundResource(R.drawable.bg_badge_slate);
-            holder.tvItemUserRole.setTextColor(ContextCompat.getColor(context, R.color.slate_800));
+            holder.tvItemUserRole.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_surface_variant));
         }
 
         boolean isActive = user.getIsActive() == null || Boolean.TRUE.equals(user.getIsActive());
-        int greenColor = ContextCompat.getColor(context, R.color.emerald_600);
-        int redColor = ContextCompat.getColor(context, R.color.red_600);
+        int primaryColor = ContextCompat.getColor(context, R.color.stitch_primary);
+        int errorColor = ContextCompat.getColor(context, R.color.stitch_error);
 
         if (isActive) {
             holder.tvItemUserStatus.setText("Đang hoạt động");
-            holder.tvItemUserStatus.setTextColor(ContextCompat.getColor(context, R.color.emerald_700));
-            holder.tvItemUserStatus.setBackgroundResource(R.drawable.bg_pet_weight_badge);
+            holder.tvItemUserStatus.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_secondary_container));
+            holder.tvItemUserStatus.setBackgroundResource(R.drawable.bg_stitch_pill_secondary);
 
-            holder.btnToggleUserLock.setText("🔒 Khóa");
-            holder.btnToggleUserLock.setTextColor(redColor);
-            holder.btnToggleUserLock.setStrokeColor(ColorStateList.valueOf(redColor));
+            holder.btnToggleUserLock.setText("Khóa");
+            holder.btnToggleUserLock.setTextColor(errorColor);
+            holder.btnToggleUserLock.setStrokeColor(ColorStateList.valueOf(errorColor));
         } else {
-            holder.tvItemUserStatus.setText("Đã bị khóa");
-            holder.tvItemUserStatus.setTextColor(redColor);
-            holder.tvItemUserStatus.setBackgroundResource(R.drawable.bg_badge_red);
+            holder.tvItemUserStatus.setText("Đã khóa");
+            holder.tvItemUserStatus.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_error_container));
+            holder.tvItemUserStatus.setBackgroundResource(R.drawable.bg_stitch_pill_error);
 
-            holder.btnToggleUserLock.setText("🔓 Mở khóa");
-            holder.btnToggleUserLock.setTextColor(greenColor);
-            holder.btnToggleUserLock.setStrokeColor(ColorStateList.valueOf(greenColor));
+            holder.btnToggleUserLock.setText("Mở khóa");
+            holder.btnToggleUserLock.setTextColor(primaryColor);
+            holder.btnToggleUserLock.setStrokeColor(ColorStateList.valueOf(primaryColor));
         }
 
-        // Không cho phép khóa tài khoản có quyền ADMIN
         if (isAdmin) {
             holder.btnToggleUserLock.setVisibility(View.INVISIBLE);
             holder.btnToggleUserLock.setOnClickListener(null);

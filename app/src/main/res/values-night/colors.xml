@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ==================== HỆ THỐNG MÀU GOOGLE STITCH (DARK MODE) ==================== -->
+    <color name="stitch_primary">#80D5CB</color>
+    <color name="stitch_on_primary">#003733</color>
+    <color name="stitch_primary_solid">#0F766E</color>
+    <color name="stitch_on_primary_solid">#FFFFFF</color>
+    <color name="stitch_primary_container">#145E58</color>
+    <color name="stitch_on_primary_container">#A3FAEF</color>
+
+    <color name="stitch_secondary">#ACCDC8</color>
+    <color name="stitch_on_secondary">#173532</color>
+    <color name="stitch_secondary_container">#264441</color>
+    <color name="stitch_on_secondary_container">#B4EFE7</color>
+
+    <color name="stitch_tertiary">#FFB598</color>
+    <color name="stitch_on_tertiary">#552007</color>
+    <color name="stitch_tertiary_container">#4B2516</color>
+    <color name="stitch_on_tertiary_container">#FFDAD0</color>
+
+    <color name="stitch_error">#FFB4AB</color>
+    <color name="stitch_error_solid">#C93B32</color>
+    <color name="stitch_on_error">#690005</color>
+    <color name="stitch_error_container">#561410</color>
+    <color name="stitch_on_error_container">#FFDAD6</color>
+
+    <!-- Nền & Bề mặt thẻ nổi rõ trên nền tối #101414 -->
+    <color name="stitch_surface">#101414</color>
+    <color name="stitch_surface_card">#181E1D</color>
+    <color name="stitch_surface_low">#202726</color>
+    <color name="stitch_surface_container">#262E2D</color>
+    <color name="stitch_surface_high">#303938</color>
+
+    <!-- Chữ & Đường viền tương phản cao trên nền tối -->
+    <color name="stitch_on_surface">#E2E7E5</color>
+    <color name="stitch_on_surface_variant">#B7C4C1</color>
+    <color name="stitch_outline">#889592</color>
+    <color name="stitch_outline_variant">#333E3C</color>
+    <color name="stitch_divider">#283230</color>
+
+    <!-- Header & Banner thích ứng nền tối (tách biệt rõ khỏi #101414) -->
+    <color name="stitch_header_user">#0B4B45</color>
+    <color name="stitch_header_user_action">#146860</color>
+    <color name="stitch_header_user_sub">#A3FAEF</color>
+    <color name="stitch_status_bar">#083833</color>
+
+    <color name="stitch_header_admin">#1D2423</color>
+    <color name="stitch_header_admin_action">#2C3635</color>
+    <color name="stitch_header_admin_sub">#BDC9C6</color>
+    <color name="stitch_admin_badge_bg">#0F766E</color>
+    <color name="stitch_admin_badge_text">#A3FAEF</color>
+    <color name="stitch_header_admin_border">#333E3C</color>
+
+    <!-- Thanh điều hướng dưới phẳng kiểu Stitch (Dark Mode) -->
+    <color name="stitch_nav_bg">#181E1D</color>
+    <color name="stitch_nav_pill">#264642</color>
+    <color name="stitch_nav_active">#80D5CB</color>
+    <color name="stitch_nav_inactive">#A7B5B2</color>
+    <color name="stitch_nav_divider">#2E3937</color>
+
+    <!-- Chat AI bong bóng (Dark Mode) -->
+    <color name="stitch_chat_bot_bg">#1F2625</color>
+    <color name="stitch_chat_bot_stroke">#333E3C</color>
+    <color name="stitch_chat_user_bg">#0F766E</color>
+    <color name="stitch_chat_user_text">#FFFFFF</color>
+
+    <!-- ==================== MÃ MÀU TƯƠNG THÍCH NGƯỢC (DARK) ==================== -->
+    <color name="emerald_50">#1B3330</color>
+    <color name="emerald_100">#264441</color>
+    <color name="emerald_500">#80D5CB</color>
+    <color name="emerald_600">#0F766E</color>
+    <color name="emerald_700">#80D5CB</color>
+    <color name="indigo_600">#283331</color>
+    <color name="indigo_800">#1D2423</color>
+    <color name="amber_500">#FFB598</color>
+    <color name="red_600">#FFB4AB</color>
+    <color name="slate_50">#101414</color>
+    <color name="slate_100">#202726</color>
+    <color name="slate_500">#889592</color>
+    <color name="slate_600">#B7C4C1</color>
+    <color name="slate_800">#E2E7E5</color>
+    <color name="slate_900">#101414</color>
+</resources>

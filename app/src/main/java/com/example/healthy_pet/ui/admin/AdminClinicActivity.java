@@ -148,7 +148,7 @@ public class AdminClinicActivity extends AppCompatActivity implements ClinicAdap
             }
         }
 
-        builder.setTitle(isEdit ? "🏥 Cập nhật Chi nhánh" : "🏥 Thêm Chi nhánh mới")
+        builder.setTitle(isEdit ? "Cập nhật Chi nhánh" : "Thêm Chi nhánh mới")
                 .setView(view)
                 .setPositiveButton("Lưu chi nhánh", (dialog, which) -> {
                     String name = edtName.getText().toString().trim();

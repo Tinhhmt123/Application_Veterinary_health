@@ -4,6 +4,7 @@
     android:id="@+id/nestedScrollClinicBooking"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/stitch_surface"
     android:padding="16dp">
 
     <LinearLayout
@@ -11,15 +12,15 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Khung Bản đồ Google Maps của Thành viên 4 (NV 5a) -->
+        <!-- Khung Bản đồ Google Maps thật + Thanh sổ Top chi nhánh chuẩn Stitch -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeColor="#1F64748B"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/stitch_surface_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stitch_outline_variant"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -29,7 +30,7 @@
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="260dp">
+                    android:layout_height="245dp">
 
                     <androidx.fragment.app.FragmentContainerView
                         android:id="@+id/mapFragment"
@@ -44,7 +45,7 @@
                         android:background="@android:color/transparent" />
                 </FrameLayout>
 
-                <!-- Thanh tiêu đề gọn + Nút mũi tên chỉ xuống (▼) sổ danh sách chi nhánh -->
+                <!-- Thanh tiêu đề hệ thống chi nhánh + Nút tròn mở rộng chuẩn Stitch -->
                 <LinearLayout
                     android:id="@+id/layoutClinicDropdownBar"
                     android:layout_width="match_parent"
@@ -57,9 +58,28 @@
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="12dp">
 
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        app:cardBackgroundColor="@color/stitch_secondary_container"
+                        app:cardCornerRadius="19dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_nav_clinic_outline"
+                            app:tint="@color/stitch_on_secondary_container" />
+                    </com.google.android.material.card.MaterialCardView>
+
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -69,9 +89,9 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="🏥 Hệ thống chi nhánh phòng khám"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="14.5sp"
+                            android:text="Hệ thống chi nhánh phòng khám"
+                            android:textColor="@color/stitch_on_surface"
+                            android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -81,48 +101,37 @@
                             android:layout_marginTop="2dp"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Bấm mũi tên ▼ để xem Top 5 chi nhánh yêu thích"
-                            android:textColor="?android:attr/textColorSecondary"
+                            android:text="Bấm mũi tên để xem Top 5 chi nhánh yêu thích"
+                            android:textColor="@color/stitch_on_surface_variant"
                             android:textSize="12sp" />
                     </LinearLayout>
 
+                    <!-- Giữ ID cho ViewBinding; thao tác toàn bộ ghim đã tích hợp trên Header góc phải -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnResetAllMapPins"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginEnd="8dp"
-                        android:contentDescription="Thu phóng xem toàn bộ ghim trên bản đồ"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        android:padding="0dp"
-                        android:text="🗺️"
-                        android:textAllCaps="false"
-                        android:textSize="15sp"
-                        app:cornerRadius="12dp"
-                        app:strokeColor="#3364748B" />
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:visibility="gone"
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardDropdownArrow"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        app:cardBackgroundColor="@color/emerald_600"
-                        app:cardCornerRadius="12dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        app:cardBackgroundColor="@color/stitch_primary_solid"
+                        app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
 
-                        <TextView
+                        <ImageView
                             android:id="@+id/tvDropdownArrow"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:text="▼"
-                            android:textColor="@color/white"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="Mở rộng danh sách chi nhánh"
+                            android:src="@drawable/ic_ms_expand_more"
+                            app:tint="@color/stitch_on_primary_solid" />
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
@@ -140,17 +149,32 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginBottom="10dp"
-                        android:background="#2664748B" />
+                        android:background="@color/stitch_divider" />
 
-                    <TextView
-                        android:id="@+id/tvTopClinicsSectionHeader"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
-                        android:text="⭐ TOP 5 CHI NHÁNH ĐƯỢC YÊU THÍCH NHẤT"
-                        android:textColor="@color/emerald_500"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="17dp"
+                            android:layout_height="17dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ms_star"
+                            app:tint="@color/stitch_tertiary" />
+
+                        <TextView
+                            android:id="@+id/tvTopClinicsSectionHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="TOP 5 CHI NHÁNH ĐƯỢC YÊU THÍCH NHẤT"
+                            android:textColor="@color/stitch_on_surface"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rvTopClinicsDropdown"
@@ -158,7 +182,7 @@
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false" />
 
-                    <!-- Thẻ "Xem thêm nhiều chi nhánh khác" mở BottomSheet trượt tất cả chi nhánh -->
+                    <!-- Thẻ "Xem thêm nhiều chi nhánh khác" mở BottomSheet tất cả chi nhánh -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardShowMoreClinics"
                         android:layout_width="match_parent"
@@ -167,11 +191,11 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        app:cardBackgroundColor="?attr/colorSurface"
+                        app:cardBackgroundColor="@color/stitch_surface_low"
                         app:cardCornerRadius="14dp"
-                        app:cardElevation="1dp"
-                        app:strokeColor="@color/emerald_500"
-                        app:strokeWidth="1.5dp">
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/stitch_primary"
+                        app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -191,9 +215,9 @@
                                     android:id="@+id/tvShowMoreClinicsTitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="✨ Xem thêm nhiều chi nhánh khác"
-                                    android:textColor="@color/emerald_500"
-                                    android:textSize="14sp"
+                                    android:text="Xem thêm nhiều chi nhánh khác"
+                                    android:textColor="@color/stitch_primary"
+                                    android:textSize="13.5sp"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -201,8 +225,8 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Mở thẻ lớn dạng trượt chứa tất cả chi nhánh trên hệ thống"
-                                    android:textColor="?android:attr/textColorSecondary"
+                                    android:text="Mở thẻ trượt tra cứu toàn bộ chi nhánh trên hệ thống"
+                                    android:textColor="@color/stitch_on_surface_variant"
                                     android:textSize="12sp" />
                             </LinearLayout>
 
@@ -210,8 +234,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
-                                android:text="➔"
-                                android:textColor="@color/emerald_500"
+                                android:text="→"
+                                android:textColor="@color/stitch_primary"
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -220,77 +244,87 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Overview Header Card của Thành viên 5 (NV 5b) -->
+        <!-- Thẻ Đặt Lịch Khám & Dịch Vụ Spa kèm nút (i) bên phải chuẩn Stitch -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeColor="#1F64748B"
+            app:cardBackgroundColor="@color/stitch_surface_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stitch_outline_variant"
             app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
+                    <ImageView
+                        android:id="@+id/ivBookingCardIcon"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_calendar_outline"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="@color/stitch_primary" />
+
                     <TextView
                         android:id="@+id/tvModuleTitle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="📅 Đặt Lịch Khám &amp; Dịch Vụ Spa"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="18sp"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="10dp"
+                        android:text="Đặt Lịch Khám &amp; Dịch Vụ Spa"
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="16.5sp"
                         android:textStyle="bold"
-                        app:layout_constrainedWidth="true"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/btnInfoBooking"
-                        app:layout_constraintHorizontal_bias="0"
-                        app:layout_constraintHorizontal_chainStyle="packed"
-                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/ivBookingCardIcon"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
                         android:id="@+id/btnInfoBooking"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_marginStart="7dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="!"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="@id/tvModuleTitle"
+                        android:text="i"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/tvModuleTitle"
-                        app:layout_constraintTop_toTopOf="@id/tvModuleTitle" />
+                        app:layout_constraintTop_toTopOf="parent" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <TextView
                     android:id="@+id/tvModuleDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:lineSpacingExtra="4dp"
-                    android:text="Đặt lịch khám chữa bệnh, tiêm phòng hoặc dịch vụ làm đẹp cho thú cưng dễ dàng. Lựa chọn chi nhánh, ngày giờ phù hợp theo yêu cầu."
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="14sp"
+                    android:text="Đặt lịch khám chữa bệnh, tiêm phòng hoặc dịch vụ làm đẹp cho thú cưng dễ dàng trong khung giờ phục vụ cố định 07:00 - 17:00."
                     android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCreateAppointment"
+                    style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="➕ Đặt lịch khám mới"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="14dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:letterSpacing="0"
+                    android:text="+ Đặt lịch khám mới"
                     android:textAllCaps="false"
+                    android:textColor="@color/stitch_on_primary_solid"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/stitch_primary_solid"
                     app:cornerRadius="12dp" />
 
             </LinearLayout>
@@ -301,10 +335,10 @@
             android:id="@+id/tvListHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="18dp"
             android:layout_marginBottom="8dp"
-            android:text="📋 Danh sách lịch hẹn đã đặt:"
-            android:textColor="?android:attr/textColorPrimary"
+            android:text="Lịch hẹn đang hoạt động"
+            android:textColor="@color/stitch_on_surface"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -313,10 +347,12 @@
             android:id="@+id/tvEmptyState"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp"
+            android:background="@drawable/bg_stitch_dashed_box"
+            android:gravity="center"
+            android:padding="18dp"
             android:text="Chưa có lịch hẹn nào. Bấm nút phía trên để đặt lịch mới!"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="14sp"
+            android:textColor="@color/stitch_on_surface_variant"
+            android:textSize="13.5sp"
             android:visibility="gone" />
 
         <!-- RecyclerView -->

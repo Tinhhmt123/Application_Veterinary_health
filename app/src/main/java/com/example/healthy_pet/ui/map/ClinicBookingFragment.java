@@ -218,10 +218,8 @@ public class ClinicBookingFragment extends Fragment implements AppointmentAdapte
     }
 
     private void loadUserAppointments() {
-        // 1. Tải lập tức từ Shared AppointmentRepository
-        userAppointments.clear();
-        userAppointments.addAll(AppointmentRepository.getInstance().getUserAppointments(sessionManager.getUserId()));
-        updateUiState();
+        // 1. Tải lập tức từ Shared AppointmentRepository (chỉ hiện lịch đang hoạt động: PENDING / CONFIRMED)
+        applyActiveUserAppointments(AppointmentRepository.getInstance().getUserAppointments(sessionManager.getUserId()));
 
         // 2. Đồng bộ chuẩn từ backend REST API (kể cả khi danh sách rỗng)
         appointmentApi.getUserAppointments(sessionManager.getUserId()).enqueue(new Callback<List<Appointment>>() {
@@ -229,9 +227,7 @@ public class ClinicBookingFragment extends Fragment implements AppointmentAdapte
             public void onResponse(@NonNull Call<List<Appointment>> call, @NonNull Response<List<Appointment>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     AppointmentRepository.getInstance().setUserAppointments(sessionManager.getUserId(), response.body());
-                    userAppointments.clear();
-                    userAppointments.addAll(AppointmentRepository.getInstance().getUserAppointments(sessionManager.getUserId()));
-                    updateUiState();
+                    applyActiveUserAppointments(AppointmentRepository.getInstance().getUserAppointments(sessionManager.getUserId()));
                     if (isAdded() && binding != null && !availableClinics.isEmpty()) {
                         updateClinicDropdownData(availableClinics);
                     }
@@ -241,6 +237,20 @@ public class ClinicBookingFragment extends Fragment implements AppointmentAdapte
             @Override
             public void onFailure(@NonNull Call<List<Appointment>> call, @NonNull Throwable t) {}
         });
+    }
+
+    private void applyActiveUserAppointments(List<Appointment> allUserAppointments) {
+        userAppointments.clear();
+        if (allUserAppointments != null) {
+            for (Appointment apt : allUserAppointments) {
+                if (apt == null) continue;
+                String st = apt.getStatus() != null ? apt.getStatus().trim().toUpperCase(Locale.US) : "PENDING";
+                if ("PENDING".equals(st) || "CONFIRMED".equals(st)) {
+                    userAppointments.add(apt);
+                }
+            }
+        }
+        updateUiState();
     }
 
     private void updateUiState() {
@@ -803,24 +813,36 @@ public class ClinicBookingFragment extends Fragment implements AppointmentAdapte
 
         int total = rankedClinics.size();
         if (total == 0) {
-            binding.tvTopClinicsSectionHeader.setText("🏥 CHƯA CÓ CHI NHÁNH TRÊN HỆ THỐNG");
+            binding.tvTopClinicsSectionHeader.setText("CHƯA CÓ CHI NHÁNH TRÊN HỆ THỐNG");
             binding.cardShowMoreClinics.setVisibility(View.GONE);
         } else {
             binding.cardShowMoreClinics.setVisibility(View.VISIBLE);
             binding.tvTopClinicsSectionHeader.setText(total <= 5
-                    ? "⭐ TOP CHI NHÁNH ĐƯỢC YÊU THÍCH NHẤT (" + total + ")"
-                    : "⭐ TOP 5 CHI NHÁNH ĐƯỢC YÊU THÍCH NHẤT");
+                    ? "TOP CHI NHÁNH ĐƯỢC YÊU THÍCH NHẤT (" + total + ")"
+                    : "TOP 5 CHI NHÁNH ĐƯỢC YÊU THÍCH NHẤT");
             if (total > 5) {
                 int moreCount = total - 5;
-                binding.tvShowMoreClinicsTitle.setText("✨ Xem thêm " + moreCount + " chi nhánh khác (Tổng " + total + " cơ sở)");
-                binding.tvShowMoreClinicsSub.setText("Mở thẻ lớn dạng trượt chứa tất cả chi nhánh & tìm kiếm nhanh");
+                binding.tvShowMoreClinicsTitle.setText("Xem thêm " + moreCount + " chi nhánh khác (Tổng " + total + " cơ sở)");
+                binding.tvShowMoreClinicsSub.setText("Mở thẻ trượt chứa tất cả chi nhánh & tìm kiếm nhanh");
             } else {
-                binding.tvShowMoreClinicsTitle.setText("✨ Xem thêm nhiều chi nhánh khác (Tất cả " + total + " cơ sở)");
-                binding.tvShowMoreClinicsSub.setText("Mở thẻ lớn dạng trượt để tra cứu nhanh tên & địa chỉ chi nhánh");
+                binding.tvShowMoreClinicsTitle.setText("Xem toàn bộ danh sách chi nhánh (" + total + " cơ sở)");
+                binding.tvShowMoreClinicsSub.setText("Mở thẻ trượt để tra cứu nhanh tên & địa chỉ chi nhánh");
             }
         }
 
         updateDropdownHeaderLabels();
+    }
+
+    /** Cho phép nút Bản đồ trên Header góc phải của Page_User đặt lại toàn bộ ghim trên bản đồ. */
+    public void resetMapPinsFromHeader() {
+        if (!isAdded() || binding == null) return;
+        selectedClinicId = null;
+        if (topClinicsAdapter != null) {
+            topClinicsAdapter.setSelectedClinicId(null);
+        }
+        updateDropdownHeaderLabels();
+        moveCameraToAllClinics(true);
+        binding.nestedScrollClinicBooking.smoothScrollTo(0, 0);
     }
 
     private void updateDropdownHeaderLabels() {
@@ -842,18 +864,18 @@ public class ClinicBookingFragment extends Fragment implements AppointmentAdapte
             String addr = selectedClinic.getAddress() != null && !selectedClinic.getAddress().trim().isEmpty()
                     ? selectedClinic.getAddress().trim()
                     : "Đang hiển thị vị trí trên bản đồ";
-            binding.tvSelectedClinicTitle.setText("📍 " + name);
+            binding.tvSelectedClinicTitle.setText(name);
             binding.tvSelectedClinicSubtitle.setText(isClinicDropdownExpanded
                     ? "Chạm thẻ khác để đổi chi nhánh • Bấm mũi tên để thu gọn"
                     : addr);
         } else {
             int total = rankedClinics.size();
             binding.tvSelectedClinicTitle.setText(total > 0
-                    ? "🏥 Hệ thống chi nhánh (" + total + " cơ sở)"
-                    : "🏥 Hệ thống chi nhánh phòng khám");
+                    ? "Hệ thống chi nhánh (" + total + " cơ sở)"
+                    : "Hệ thống chi nhánh phòng khám");
             binding.tvSelectedClinicSubtitle.setText(isClinicDropdownExpanded
-                    ? "Chạm thẻ chi nhánh để bay tới ghim • Bấm mũi tên để đóng"
-                    : "Bấm mũi tên ▼ để xem Top 5 chi nhánh yêu thích");
+                    ? "Chạm thẻ chi nhánh để bay tới ghim"
+                    : "Chạm để xem Top 5 chi nhánh yêu thích");
         }
     }
 

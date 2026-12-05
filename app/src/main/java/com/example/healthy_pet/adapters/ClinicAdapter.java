@@ -40,10 +40,10 @@ public class ClinicAdapter extends RecyclerView.Adapter<ClinicAdapter.ClinicView
         VetClinic clinic = clinicList.get(position);
 
         holder.tvName.setText(clinic.getName() != null ? clinic.getName() : "Chi nhánh Healthy Pet");
-        holder.tvAddress.setText("📍 " + (clinic.getAddress() != null ? clinic.getAddress() : ""));
-        holder.tvPhone.setText("📞 Hotline: " + (clinic.getPhoneNumber() != null ? clinic.getPhoneNumber() : "Chưa cập nhật"));
-        holder.tvOpenHours.setText("🕒 Giờ mở cửa: " + (clinic.getOpenHours() != null && !clinic.getOpenHours().isEmpty() ? clinic.getOpenHours() : "07:00 - 17:00"));
-        holder.tvLatLng.setText("🌐 Tọa độ: " + clinic.getLatitude() + ", " + clinic.getLongitude());
+        holder.tvAddress.setText(clinic.getAddress() != null ? clinic.getAddress() : "Đang cập nhật địa chỉ");
+        holder.tvPhone.setText("Hotline: " + (clinic.getPhoneNumber() != null ? clinic.getPhoneNumber() : "Chưa cập nhật"));
+        holder.tvOpenHours.setText("Giờ mở cửa: " + (clinic.getOpenHours() != null && !clinic.getOpenHours().isEmpty() ? clinic.getOpenHours() : "07:00 - 17:00"));
+        holder.tvLatLng.setText("GPS: " + clinic.getLatitude() + ", " + clinic.getLongitude());
 
         if (clinic.getImageUrl() != null && !clinic.getImageUrl().trim().isEmpty()) {
             Glide.with(holder.itemView.getContext())

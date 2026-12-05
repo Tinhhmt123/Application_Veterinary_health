@@ -1,17 +1,21 @@
 package com.example.healthy_pet.utils.payment;
 
 import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import com.example.healthy_pet.R;
 import com.example.healthy_pet.models.MedicalHistory;
 import com.example.healthy_pet.utils.CurrencyUtils;
 
 /**
  * [Concrete Strategy 2] Chiến lược thanh toán bằng Tiền mặt trực tiếp tại quầy thu ngân.
- * Tự build View preview (hướng dẫn nộp tiền mặt) theo đúng Strategy Pattern.
+ * Giao diện preview tự mô phỏng đồng bộ chuẩn Google Stitch Light/Dark.
  */
 public class CashPaymentStrategy implements PaymentStrategy {
 
@@ -41,20 +45,47 @@ public class CashPaymentStrategy implements PaymentStrategy {
         String previewInfo = buildPaymentInfoOrQrUrl(medicalHistory);
         String amountFormatted = CurrencyUtils.formatVND(medicalHistory.getCost());
         float density = context.getResources().getDisplayMetrics().density;
-        int pad = (int) (18 * density);
+        int pad = Math.round(18 * density);
 
-        LinearLayout container = new LinearLayout(context);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setGravity(Gravity.CENTER_HORIZONTAL);
-        container.setPadding(pad, pad / 2, pad, pad / 2);
+        LinearLayout outer = new LinearLayout(context);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setPadding(pad, Math.round(12 * density), pad, Math.round(8 * density));
+
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Math.round(16 * density), Math.round(14 * density),
+                Math.round(16 * density), Math.round(14 * density));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(ContextCompat.getColor(context, R.color.stitch_surface_low));
+        bg.setCornerRadius(14 * density);
+        bg.setStroke(Math.max(1, Math.round(density)),
+                ContextCompat.getColor(context, R.color.stitch_outline_variant));
+        card.setBackground(bg);
+
+        TextView tvAmount = new TextView(context);
+        tvAmount.setText("Số tiền cần nộp: " + amountFormatted);
+        tvAmount.setTextSize(15.5f);
+        tvAmount.setTypeface(Typeface.DEFAULT_BOLD);
+        tvAmount.setTextColor(ContextCompat.getColor(context, R.color.stitch_primary));
+        card.addView(tvAmount);
+
+        TextView tvCode = new TextView(context);
+        tvCode.setText("Mã hóa đơn: #HPET" + medicalHistory.getId());
+        tvCode.setTextSize(12.5f);
+        tvCode.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvCode.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_surface));
+        tvCode.setPadding(0, Math.round(4 * density), 0, Math.round(8 * density));
+        card.addView(tvCode);
 
         TextView tvCashGuide = new TextView(context);
-        tvCashGuide.setText("💵 " + previewInfo + "\n\n• Mã hóa đơn: #HPET" + medicalHistory.getId()
-                + "\n• Số tiền cần nộp: " + amountFormatted);
-        tvCashGuide.setTextSize(14f);
-        container.addView(tvCashGuide);
+        tvCashGuide.setText(previewInfo);
+        tvCashGuide.setTextSize(13.5f);
+        tvCashGuide.setLineSpacing(2 * density, 1f);
+        tvCashGuide.setTextColor(ContextCompat.getColor(context, R.color.stitch_on_surface_variant));
+        card.addView(tvCashGuide);
 
-        return container;
+        outer.addView(card);
+        return outer;
     }
 
     @Override
@@ -67,4 +98,3 @@ public class CashPaymentStrategy implements PaymentStrategy {
         return "Đã hoàn thành thanh toán tiền mặt!";
     }
 }
-

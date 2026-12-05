@@ -129,6 +129,13 @@ public class Manage_Pet_User extends Fragment {
         return view;
     }
 
+    /** Cho phép nút "+ Thêm mới" trên Header Page_User mở trực tiếp Dialog thêm thú cưng. */
+    public void openAddPetDialogFromHeader() {
+        if (petFormAdminUser != null && isAdded()) {
+            petFormAdminUser.showPetFormDialog(null);
+        }
+    }
+
     private void loadUserPetsFromServer() {
         Long userId = sessionManager.getUserId();
         if (userId <= 0) {
@@ -174,7 +181,7 @@ public class Manage_Pet_User extends Fragment {
         if (kw.isEmpty()) {
             petAdapter.setPets(allUserPets);
             if (tvUserPetsCount != null) {
-                tvUserPetsCount.setText("🐾 Thú cưng của bạn (" + allUserPets.size() + " bé)");
+                tvUserPetsCount.setText("Thú cưng của bạn (" + allUserPets.size() + " bé)");
             }
             tvEmptyUserPets.setVisibility(allUserPets.isEmpty() ? View.VISIBLE : View.GONE);
             return;
@@ -190,7 +197,7 @@ public class Manage_Pet_User extends Fragment {
         }
         petAdapter.setPets(filtered);
         if (tvUserPetsCount != null) {
-            tvUserPetsCount.setText("🐾 Thú cưng của bạn (" + filtered.size() + " bé)");
+            tvUserPetsCount.setText("Thú cưng của bạn (" + filtered.size() + " bé)");
         }
         tvEmptyUserPets.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
     }

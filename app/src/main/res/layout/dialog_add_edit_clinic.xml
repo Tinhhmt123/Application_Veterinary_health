@@ -2,7 +2,8 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@color/stitch_surface_card">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,7 +16,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:text="Điền thông tin chi nhánh, hình ảnh cơ sở và tọa độ GPS để hiển thị trên bản đồ:"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/stitch_on_surface_variant"
             android:textSize="13sp" />
 
         <!-- Khu vực chọn hình ảnh chi nhánh -->
@@ -29,11 +30,11 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="136dp"
-                app:cardBackgroundColor="?attr/colorSurface"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#4D4F46E5"
-                app:strokeWidth="1.5dp">
+                app:cardBackgroundColor="@color/stitch_surface_low"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/stitch_outline_variant"
+                app:strokeWidth="1dp">
 
                 <ImageView
                     android:id="@+id/ivClinicPreview"
@@ -49,28 +50,36 @@
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
+                android:letterSpacing="0"
                 android:paddingHorizontal="16dp"
-                android:text="📷 Chọn hình ảnh chi nhánh"
+                android:text="Chọn hình ảnh chi nhánh"
                 android:textAllCaps="false"
-                android:textColor="@color/indigo_600"
+                android:textColor="@color/stitch_primary"
                 android:textSize="12.5sp"
                 android:textStyle="bold"
                 app:cornerRadius="19dp"
-                app:strokeColor="@color/indigo_600" />
+                app:icon="@drawable/ic_ms_camera"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/stitch_primary"
+                app:strokeColor="@color/stitch_primary" />
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="🏥 Tên chi nhánh phòng khám *"
-            app:boxCornerRadiusBottomEnd="12dp"
-            app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusTopEnd="12dp"
-            app:boxCornerRadiusTopStart="12dp">
+            android:hint="Tên chi nhánh phòng khám *"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edtName"
@@ -78,7 +87,8 @@
                 android:layout_height="wrap_content"
                 android:inputType="textCapWords"
                 android:singleLine="true"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -86,18 +96,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="📍 Địa chỉ chi tiết *"
-            app:boxCornerRadiusBottomEnd="12dp"
-            app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusTopEnd="12dp"
-            app:boxCornerRadiusTopStart="12dp">
+            android:hint="Địa chỉ chi tiết *"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edtAddress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textPostalAddress"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -105,11 +118,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="📞 Số điện thoại Hotline *"
-            app:boxCornerRadiusBottomEnd="12dp"
-            app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusTopEnd="12dp"
-            app:boxCornerRadiusTopStart="12dp">
+            android:hint="Số điện thoại Hotline *"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edtPhone"
@@ -117,7 +132,8 @@
                 android:layout_height="wrap_content"
                 android:inputType="phone"
                 android:singleLine="true"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -125,11 +141,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="🕒 Giờ mở cửa cố định (VD: 07:00 - 17:00)"
-            app:boxCornerRadiusBottomEnd="12dp"
-            app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusTopEnd="12dp"
-            app:boxCornerRadiusTopStart="12dp">
+            android:hint="Giờ mở cửa cố định (07:00 - 17:00)"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edtOpenHours"
@@ -138,18 +156,34 @@
                 android:inputType="text"
                 android:singleLine="true"
                 android:text="07:00 - 17:00"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:layout_marginBottom="6dp"
-            android:text="🌐 Tọa độ điểm ghim Google Maps:"
-            android:textColor="@color/indigo_600"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_ms_location"
+                app:tint="@color/stitch_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Tọa độ điểm ghim Google Maps"
+                android:textColor="@color/stitch_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -162,11 +196,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:hint="Vĩ độ (Latitude) *"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp">
+                android:hint="Vĩ độ (Lat) *"
+                app:boxBackgroundColor="@color/stitch_surface_low"
+                app:boxCornerRadiusBottomEnd="14dp"
+                app:boxCornerRadiusBottomStart="14dp"
+                app:boxCornerRadiusTopEnd="14dp"
+                app:boxCornerRadiusTopStart="14dp"
+                app:boxStrokeColor="@color/stitch_primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtLatitude"
@@ -174,7 +210,8 @@
                     android:layout_height="wrap_content"
                     android:inputType="numberDecimal|numberSigned"
                     android:singleLine="true"
-                    android:textColor="?android:attr/textColorPrimary" />
+                    android:textColor="@color/stitch_on_surface"
+                    android:textSize="13.5sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -183,11 +220,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:hint="Kinh độ (Longitude) *"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp">
+                android:hint="Kinh độ (Lng) *"
+                app:boxBackgroundColor="@color/stitch_surface_low"
+                app:boxCornerRadiusBottomEnd="14dp"
+                app:boxCornerRadiusBottomStart="14dp"
+                app:boxCornerRadiusTopEnd="14dp"
+                app:boxCornerRadiusTopStart="14dp"
+                app:boxStrokeColor="@color/stitch_primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtLongitude"
@@ -195,7 +234,8 @@
                     android:layout_height="wrap_content"
                     android:inputType="numberDecimal|numberSigned"
                     android:singleLine="true"
-                    android:textColor="?android:attr/textColorPrimary" />
+                    android:textColor="@color/stitch_on_surface"
+                    android:textSize="13.5sp" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 

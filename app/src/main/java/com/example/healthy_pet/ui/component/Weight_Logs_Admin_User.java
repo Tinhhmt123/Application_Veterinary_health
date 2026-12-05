@@ -16,8 +16,10 @@ import com.example.healthy_pet.adapters.Weight_Log_Adapter_Admin_User;
 import com.example.healthy_pet.api.RetrofitClient;
 import com.example.healthy_pet.models.Pet;
 import com.example.healthy_pet.models.WeightLog;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -40,6 +42,7 @@ public class Weight_Logs_Admin_User {
         View dialogView = LayoutInflater.from(context).inflate(R.layout.weight_logs_admin_user, null);
         TextView tvTitle = dialogView.findViewById(R.id.tvWeightDialogTitle);
         TextView tvCurrent = dialogView.findViewById(R.id.tvWeightDialogCurrent);
+        TextInputLayout tilWeight = dialogView.findViewById(R.id.tilWeightDialogValue);
         TextInputEditText etWeight = dialogView.findViewById(R.id.etWeightDialogValue);
         TextInputEditText etDate = dialogView.findViewById(R.id.etWeightDialogDate);
         TextInputEditText etNote = dialogView.findViewById(R.id.etWeightDialogNote);
@@ -50,8 +53,10 @@ public class Weight_Logs_Admin_User {
         RecyclerView rvLogs = dialogView.findViewById(R.id.rvWeightDialogLogs);
         MaterialButton btnClose = dialogView.findViewById(R.id.btnWeightDialogClose);
 
+        FormErrorHelper.attachAutoClear(tilWeight, etWeight);
+
         String todayStr = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        tvTitle.setText("⚖️ Nhật ký cân nặng - " + pet.getName());
+        tvTitle.setText("Nhật ký cân nặng - " + pet.getName());
         double currentWeight = pet.getCurrentWeight() != null ? pet.getCurrentWeight() : 0.0;
         tvCurrent.setText(String.format(Locale.US, "Cân nặng hiện tại: %.1f kg", currentWeight));
         etDate.setText(todayStr);
@@ -63,6 +68,7 @@ public class Weight_Logs_Admin_User {
             etWeight.setText("");
             etDate.setText(todayStr);
             etNote.setText("");
+            FormErrorHelper.clearAll(tilWeight);
             btnCancelEdit.setVisibility(View.GONE);
             btnSave.setText("Ghi nhận cân nặng");
         };
@@ -78,6 +84,7 @@ public class Weight_Logs_Admin_User {
                 etWeight.setText(log.getWeight() != null ? String.format(Locale.US, "%.1f", log.getWeight()) : "");
                 etDate.setText(log.getRecordDate() != null ? log.getRecordDate() : todayStr);
                 etNote.setText(log.getNote() != null ? log.getNote() : "");
+                FormErrorHelper.clearAll(tilWeight);
                 btnCancelEdit.setVisibility(View.VISIBLE);
                 btnSave.setText("Cập nhật mốc");
             }
@@ -119,6 +126,7 @@ public class Weight_Logs_Admin_User {
         btnCancelEdit.setOnClickListener(v -> resetForm.run());
 
         btnSave.setOnClickListener(v -> {
+            FormErrorHelper.clearAll(tilWeight);
             String weightStr = etWeight.getText() != null ? etWeight.getText().toString().trim().replace(',', '.') : "";
             String dateStr = etDate.getText() != null ? etDate.getText().toString().trim() : todayStr;
             String noteStr = etNote.getText() != null ? etNote.getText().toString().trim() : "";
@@ -127,13 +135,11 @@ public class Weight_Logs_Admin_User {
             try {
                 weightVal = Double.parseDouble(weightStr);
                 if (weightVal <= 0) {
-                    etWeight.setError("Cân nặng phải > 0");
-                    etWeight.requestFocus();
+                    FormErrorHelper.showError(tilWeight, etWeight, "Cân nặng phải > 0");
                     return;
                 }
             } catch (NumberFormatException e) {
-                etWeight.setError("Nhập số cân nặng hợp lệ");
-                etWeight.requestFocus();
+                FormErrorHelper.showError(tilWeight, etWeight, "Nhập số cân nặng hợp lệ");
                 return;
             }
 
