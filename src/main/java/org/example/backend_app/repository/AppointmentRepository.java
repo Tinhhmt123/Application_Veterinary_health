@@ -26,5 +26,17 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
                                                        LocalDateTime appointmentTime,
                                                        Collection<String> statuses);
 
+    List<Appointment> findByPetIdAndAppointmentTimeBetweenAndStatusIn(Long petId,
+                                                                      LocalDateTime from,
+                                                                      LocalDateTime to,
+                                                                      Collection<String> statuses);
+
+    List<Appointment> findByClinicIdAndAppointmentTimeBetweenAndStatusIn(Long clinicId,
+                                                                         LocalDateTime from,
+                                                                         LocalDateTime to,
+                                                                         Collection<String> statuses);
+
     boolean existsByPetId(Long petId);
+
+    List<Appointment> findByClinicId(Long clinicId);
 }

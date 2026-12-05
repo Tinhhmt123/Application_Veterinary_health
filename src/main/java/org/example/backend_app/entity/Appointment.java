@@ -53,6 +53,14 @@ public class Appointment {
     @JsonProperty("note")
     private String note;
 
+    @Transient
+    @JsonProperty("pet_name")
+    private String petName;
+
+    @Transient
+    @JsonProperty("clinic_name")
+    private String clinicName;
+
     public Appointment() {
     }
 
@@ -115,4 +123,10 @@ public class Appointment {
 
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+
+    public String getPetName() { return petName; }
+    public void setPetName(String petName) { this.petName = petName; }
+
+    public String getClinicName() { return clinicName; }
+    public void setClinicName(String clinicName) { this.clinicName = clinicName; }
 }

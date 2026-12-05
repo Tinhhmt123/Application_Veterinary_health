@@ -1,6 +1,9 @@
 package org.example.backend_app.service;
 
+import org.example.backend_app.entity.Appointment;
 import org.example.backend_app.entity.VetClinic;
+import org.example.backend_app.repository.AppointmentRepository;
+import org.example.backend_app.repository.MedicalHistoryRepository;
 import org.example.backend_app.repository.VetClinicRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,10 +20,17 @@ import java.util.List;
 public class ClinicMapService {
 
     private final VetClinicRepository clinicRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final MedicalHistoryRepository medicalHistoryRepository;
     private final CloudinaryService cloudinaryService;
 
-    public ClinicMapService(VetClinicRepository clinicRepository, CloudinaryService cloudinaryService) {
+    public ClinicMapService(VetClinicRepository clinicRepository,
+                            AppointmentRepository appointmentRepository,
+                            MedicalHistoryRepository medicalHistoryRepository,
+                            CloudinaryService cloudinaryService) {
         this.clinicRepository = clinicRepository;
+        this.appointmentRepository = appointmentRepository;
+        this.medicalHistoryRepository = medicalHistoryRepository;
         this.cloudinaryService = cloudinaryService;
     }
 
@@ -70,6 +80,16 @@ public class ClinicMapService {
     public void deleteClinic(Long clinicId) {
         if (!clinicRepository.existsById(clinicId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chi nhánh #" + clinicId);
+        }
+        List<Appointment> linkedAppointments = appointmentRepository.findByClinicId(clinicId);
+        for (Appointment apt : linkedAppointments) {
+            if (apt.getId() != null) {
+                medicalHistoryRepository.findByAppointmentId(apt.getId())
+                        .ifPresent(medicalHistoryRepository::delete);
+            }
+        }
+        if (!linkedAppointments.isEmpty()) {
+            appointmentRepository.deleteAll(linkedAppointments);
         }
         clinicRepository.deleteById(clinicId);
     }

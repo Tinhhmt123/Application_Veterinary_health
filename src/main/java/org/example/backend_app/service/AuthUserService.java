@@ -99,7 +99,7 @@ public class AuthUserService {
             );
             jdbcTemplate.execute(
                     "IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Users') AND name = 'password' AND is_nullable = 0) " +
-                    "ALTER TABLE dbo.Users ALTER COLUMN password VARCHAR(255) NULL;"
+                    "ALTER TABLE Users ALTER COLUMN password VARCHAR(255) NULL;"
             );
             migrateLegacyPlainTextPasswords();
         } catch (Exception ex) {

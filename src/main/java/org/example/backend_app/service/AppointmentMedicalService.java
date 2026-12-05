@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +28,8 @@ import java.util.Set;
 @Service
 public class AppointmentMedicalService {
 
+    private static final LocalTime CLINIC_OPEN_TIME = LocalTime.of(7, 0);
+    private static final LocalTime CLINIC_CLOSE_TIME = LocalTime.of(17, 0);
     private static final Set<String> APPOINTMENT_STATUSES = Set.of(
             "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"
     );
@@ -58,11 +61,11 @@ public class AppointmentMedicalService {
 
     public List<Appointment> getAppointmentsByUser(Long userId) {
         requireUser(userId, false);
-        return appointmentRepository.findByUserIdOrderByAppointmentTimeDesc(userId);
+        return enrichAppointments(appointmentRepository.findByUserIdOrderByAppointmentTimeDesc(userId));
     }
 
     public Appointment getAppointmentById(Long appointmentId) {
-        return findAppointment(appointmentId);
+        return enrichAppointment(findAppointment(appointmentId));
     }
 
     @Transactional
@@ -78,6 +81,10 @@ public class AppointmentMedicalService {
         }
         if (appointment.getAppointmentTime().isBefore(LocalDateTime.now())) {
             throw badRequest("Không thể đặt lịch trong quá khứ!");
+        }
+        LocalTime slotLocalTime = appointment.getAppointmentTime().toLocalTime();
+        if (slotLocalTime.isBefore(CLINIC_OPEN_TIME) || slotLocalTime.isAfter(CLINIC_CLOSE_TIME)) {
+            throw badRequest("Phòng khám chỉ nhận đặt lịch trong khung giờ mở cửa cố định từ 07:00 đến 17:00!");
         }
 
         User user = requireUser(appointment.getUserId(), true);
@@ -96,9 +103,11 @@ public class AppointmentMedicalService {
         validateText(appointment.getNote(), "note", 500);
 
         BigDecimal estimatedCost = normalizeMoney(appointment.getEstimatedCost(), "estimated_cost");
-        if (appointmentRepository.existsByPetIdAndAppointmentTimeAndStatusIn(
-                appointment.getPetId(), appointment.getAppointmentTime(), ACTIVE_APPOINTMENT_STATUSES)) {
-            throw conflict("Thú cưng đã có lịch hẹn đang chờ hoặc đã xác nhận vào thời gian này!");
+        LocalDateTime windowStart = appointment.getAppointmentTime().minusMinutes(29);
+        LocalDateTime windowEnd = appointment.getAppointmentTime().plusMinutes(29);
+        if (!appointmentRepository.findByPetIdAndAppointmentTimeBetweenAndStatusIn(
+                appointment.getPetId(), windowStart, windowEnd, ACTIVE_APPOINTMENT_STATUSES).isEmpty()) {
+            throw conflict("Thú cưng đã có lịch hẹn đang chờ hoặc đã xác nhận trong khoảng 30 phút của khung giờ này!");
         }
 
         appointment.setId(null);
@@ -108,17 +117,17 @@ public class AppointmentMedicalService {
         appointment.setPetId(pet.getId());
         appointment.setServiceType(serviceType);
         appointment.setNote(trimToNull(appointment.getNote()));
-        return appointmentRepository.save(appointment);
+        return enrichAppointment(appointmentRepository.save(appointment));
     }
 
     public List<Appointment> getAllAppointments(String status) {
         String normalizedStatus = trimToNull(status);
         if (normalizedStatus == null) {
-            return appointmentRepository.findAllByOrderByAppointmentTimeDesc();
+            return enrichAppointments(appointmentRepository.findAllByOrderByAppointmentTimeDesc());
         }
         normalizedStatus = normalizedStatus.toUpperCase(Locale.ROOT);
         validateAppointmentStatus(normalizedStatus);
-        return appointmentRepository.findByStatusOrderByAppointmentTimeDesc(normalizedStatus);
+        return enrichAppointments(appointmentRepository.findByStatusOrderByAppointmentTimeDesc(normalizedStatus));
     }
 
     @Transactional
@@ -130,12 +139,36 @@ public class AppointmentMedicalService {
         if (!canTransition(currentStatus, nextStatus)) {
             throw conflict("Không thể chuyển lịch hẹn từ " + currentStatus + " sang " + nextStatus + "!");
         }
+        if ("CONFIRMED".equals(nextStatus) && appointment.getAppointmentTime() != null) {
+            LocalDateTime windowStart = appointment.getAppointmentTime().minusMinutes(29);
+            LocalDateTime windowEnd = appointment.getAppointmentTime().plusMinutes(29);
+            if (appointment.getPetId() != null) {
+                List<Appointment> petConflicts = appointmentRepository.findByPetIdAndAppointmentTimeBetweenAndStatusIn(
+                        appointment.getPetId(), windowStart, windowEnd, Set.of("CONFIRMED")
+                );
+                for (Appointment c : petConflicts) {
+                    if (!appointment.getId().equals(c.getId())) {
+                        throw conflict("Thú cưng này đã có ca khám #" + c.getId() + " ĐÃ DUYỆT trong khoảng 30 phút (" + c.getAppointmentTimeText() + ")!");
+                    }
+                }
+            }
+            if (appointment.getClinicId() != null) {
+                List<Appointment> clinicConflicts = appointmentRepository.findByClinicIdAndAppointmentTimeBetweenAndStatusIn(
+                        appointment.getClinicId(), windowStart, windowEnd, Set.of("CONFIRMED")
+                );
+                for (Appointment c : clinicConflicts) {
+                    if (!appointment.getId().equals(c.getId())) {
+                        throw conflict("Chi nhánh này đã có ca khám #" + c.getId() + " ĐÃ DUYỆT trùng khung giờ 30 phút (" + c.getAppointmentTimeText() + ")!");
+                    }
+                }
+            }
+        }
         if ("COMPLETED".equals(nextStatus)
                 && !medicalHistoryRepository.existsByAppointmentId(appointmentId)) {
             throw badRequest("Hãy dùng API hoàn tất lịch hẹn để tạo bệnh án và kê đơn liên thông!");
         }
         appointment.setStatus(nextStatus);
-        return appointmentRepository.save(appointment);
+        return enrichAppointment(appointmentRepository.save(appointment));
     }
 
     @Transactional
@@ -150,7 +183,7 @@ public class AppointmentMedicalService {
             throw conflict("Chỉ có thể hủy lịch đang chờ duyệt hoặc đã xác nhận!");
         }
         appointment.setStatus("CANCELLED");
-        return appointmentRepository.save(appointment);
+        return enrichAppointment(appointmentRepository.save(appointment));
     }
 
     @Transactional
@@ -171,9 +204,9 @@ public class AppointmentMedicalService {
             throw badRequest("diagnosis là bắt buộc!");
         }
 
-        Long resolvedPetId = petId != null ? petId : appointment.getPetId();
-        if (resolvedPetId == null || !resolvedPetId.equals(appointment.getPetId())) {
-            throw badRequest("pet_id phải trùng với thú cưng trong lịch hẹn!");
+        Long resolvedPetId = appointment.getPetId() != null ? appointment.getPetId() : petId;
+        if (resolvedPetId == null) {
+            throw badRequest("pet_id là bắt buộc!");
         }
         requirePet(resolvedPetId);
 
@@ -206,7 +239,7 @@ public class AppointmentMedicalService {
                 throw badRequest(ex.getMessage());
             }
         }
-        return medicalHistoryRepository.save(history);
+        return enrichMedicalHistory(medicalHistoryRepository.save(history));
     }
 
     @Transactional
@@ -226,7 +259,7 @@ public class AppointmentMedicalService {
         String imageUrl = trimToNull(request.getPrescriptionImageUrl());
         if (imageUrl != null) {
             saved.setPrescriptionImageUrl(imageUrl);
-            saved = medicalHistoryRepository.save(saved);
+            saved = enrichMedicalHistory(medicalHistoryRepository.save(saved));
         }
         return saved;
     }
@@ -236,7 +269,12 @@ public class AppointmentMedicalService {
         List<Pet> userPets = petRepository.findByUserIdOrderByIdDesc(userId);
         List<MedicalHistory> result = new java.util.ArrayList<>();
         for (Pet pet : userPets) {
-            result.addAll(medicalHistoryRepository.findByPetIdOrderByVisitDateDescIdDesc(pet.getId()));
+            List<MedicalHistory> petHistories = medicalHistoryRepository.findByPetIdOrderByVisitDateDescIdDesc(pet.getId());
+            for (MedicalHistory h : petHistories) {
+                h.setUserId(userId);
+                h.setPetName(pet.getName());
+                result.add(h);
+            }
         }
         return result;
     }
@@ -247,12 +285,12 @@ public class AppointmentMedicalService {
 
     public List<MedicalHistory> getMedicalHistoriesByPet(Long petId) {
         requirePet(petId);
-        return medicalHistoryRepository.findByPetIdOrderByVisitDateDescIdDesc(petId);
+        return enrichMedicalHistories(medicalHistoryRepository.findByPetIdOrderByVisitDateDescIdDesc(petId));
     }
 
     public MedicalHistory getMedicalHistoryById(Long medicalHistoryId) {
-        return medicalHistoryRepository.findById(medicalHistoryId)
-                .orElseThrow(() -> notFound("Không tìm thấy bệnh án #" + medicalHistoryId));
+        return enrichMedicalHistory(medicalHistoryRepository.findById(medicalHistoryId)
+                .orElseThrow(() -> notFound("Không tìm thấy bệnh án #" + medicalHistoryId)));
     }
 
     public List<MedicalHistory> getMedicalHistories(Long petId, String paymentStatus) {
@@ -268,10 +306,10 @@ public class AppointmentMedicalService {
                     .toList();
         }
         if (normalizedStatus == null) {
-            return medicalHistoryRepository.findAllByOrderByVisitDateDescIdDesc();
+            return enrichMedicalHistories(medicalHistoryRepository.findAllByOrderByVisitDateDescIdDesc());
         }
         normalizedStatus = normalizePaymentStatus(normalizedStatus);
-        return medicalHistoryRepository.findByPaymentStatusOrderByVisitDateDescIdDesc(normalizedStatus);
+        return enrichMedicalHistories(medicalHistoryRepository.findByPaymentStatusOrderByVisitDateDescIdDesc(normalizedStatus));
     }
 
     @Transactional
@@ -291,7 +329,7 @@ public class AppointmentMedicalService {
         }
         history.setPaymentStatus("PAID");
         history.setPaymentMethod(normalizedMethod);
-        return medicalHistoryRepository.save(history);
+        return enrichMedicalHistory(medicalHistoryRepository.save(history));
     }
 
     public AppointmentMedicalStatistics getStatistics(LocalDate from, LocalDate to) {
@@ -451,6 +489,48 @@ public class AppointmentMedicalService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private Appointment enrichAppointment(Appointment appointment) {
+        if (appointment == null) return null;
+        if (appointment.getPetId() != null) {
+            petRepository.findById(appointment.getPetId())
+                    .ifPresent(pet -> appointment.setPetName(pet.getName()));
+        }
+        if (appointment.getClinicId() != null) {
+            vetClinicRepository.findById(appointment.getClinicId())
+                    .ifPresent(clinic -> appointment.setClinicName(clinic.getName()));
+        }
+        return appointment;
+    }
+
+    private List<Appointment> enrichAppointments(List<Appointment> appointments) {
+        if (appointments != null) {
+            for (Appointment apt : appointments) {
+                enrichAppointment(apt);
+            }
+        }
+        return appointments;
+    }
+
+    private MedicalHistory enrichMedicalHistory(MedicalHistory history) {
+        if (history == null) return null;
+        if (history.getPetId() != null) {
+            petRepository.findById(history.getPetId()).ifPresent(pet -> {
+                history.setPetName(pet.getName());
+                history.setUserId(pet.getUserId());
+            });
+        }
+        return history;
+    }
+
+    private List<MedicalHistory> enrichMedicalHistories(List<MedicalHistory> histories) {
+        if (histories != null) {
+            for (MedicalHistory h : histories) {
+                enrichMedicalHistory(h);
+            }
+        }
+        return histories;
     }
 
     private ResponseStatusException badRequest(String message) {

@@ -59,6 +59,14 @@ public class MedicalHistory {
     @JsonProperty("payment_method")
     private String paymentMethod;
 
+    @Transient
+    @JsonProperty("user_id")
+    private Long userId;
+
+    @Transient
+    @JsonProperty("pet_name")
+    private String petName;
+
     public MedicalHistory() {
     }
 
@@ -94,4 +102,10 @@ public class MedicalHistory {
 
     public String getPaymentMethod() { return paymentMethod; }
     public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+
+    public String getPetName() { return petName; }
+    public void setPetName(String petName) { this.petName = petName; }
 }
