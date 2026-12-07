@@ -14,6 +14,7 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -39,14 +40,18 @@ import com.example.healthy_pet.api.VaccinationApi;
 import com.example.healthy_pet.models.Pet;
 import com.example.healthy_pet.models.VaccinationRecord;
 import com.example.healthy_pet.ui.Page_User;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.example.healthy_pet.utils.InfoHintHelper;
 import com.example.healthy_pet.utils.SessionManager;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -1304,64 +1309,133 @@ public class VaccineAlertFragment extends Fragment {
         showVaccinationDialog(null);
     }
 
+    private static final String[] COMMON_VACCINES = new String[]{
+            "Vắc-xin 5 bệnh (Chó - DHPPi)",
+            "Vắc-xin 7 bệnh (Chó - DHPPi + L)",
+            "Vắc-xin phòng Dại (Rabies)",
+            "Vắc-xin 4 bệnh (Mèo - FVRCP)",
+            "Vắc-xin 3 bệnh (Mèo - FPV/FHV/FCV)",
+            "Vắc-xin phòng nấm da",
+            "Vắc-xin Lepto & Corona"
+    };
+
     private void showVaccinationDialog(@Nullable VaccinationRecord editing) {
 
         if (!isAdded() || selectedPetId == null) {
             return;
         }
 
-        LinearLayout form = new LinearLayout(requireContext());
-        form.setOrientation(LinearLayout.VERTICAL);
+        View dialogView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_vaccination_form, null);
 
-        int padding = dpToPx(20);
+        TextInputLayout tilVaccineName = dialogView.findViewById(R.id.tilVaccineName);
+        AutoCompleteTextView actvVaccineName = dialogView.findViewById(R.id.actvVaccineName);
+        TextInputLayout tilInjectionDate = dialogView.findViewById(R.id.tilInjectionDate);
+        EditText edtInjectionDate = dialogView.findViewById(R.id.edtInjectionDate);
+        TextInputLayout tilNextDueDate = dialogView.findViewById(R.id.tilNextDueDate);
+        EditText edtNextDueDate = dialogView.findViewById(R.id.edtNextDueDate);
+        EditText edtClinicName = dialogView.findViewById(R.id.edtClinicName);
 
-        form.setPadding(
-                padding,
-                padding,
-                padding,
-                padding
+        MaterialButton btnQuick5Days = dialogView.findViewById(R.id.btnQuickDue5Days);
+        MaterialButton btnQuick1Month = dialogView.findViewById(R.id.btnQuickDue1Month);
+        MaterialButton btnQuick1Year = dialogView.findViewById(R.id.btnQuickDue1Year);
+
+        ArrayAdapter<String> vaccineAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_dropdown_item_1line,
+                COMMON_VACCINES
         );
+        actvVaccineName.setAdapter(vaccineAdapter);
+        actvVaccineName.setOnClickListener(v -> actvVaccineName.showDropDown());
 
-        EditText edtVaccineName =
-                createEditText("Tên vaccine");
+        FormErrorHelper.attachAutoClear(tilVaccineName, actvVaccineName);
+        FormErrorHelper.attachAutoClear(tilInjectionDate, edtInjectionDate);
+        FormErrorHelper.attachAutoClear(tilNextDueDate, edtNextDueDate);
 
-        EditText edtInjectionDate =
-                createEditText("Ngày tiêm (yyyy-MM-dd)");
-        attachDatePicker(edtInjectionDate);
+        SimpleDateFormat isoFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        String todayStr = isoFormat.format(new Date());
 
-        EditText edtNextDueDate =
-                createEditText("Ngày tiêm tiếp theo (yyyy-MM-dd)");
-        attachDatePicker(edtNextDueDate);
-
-        EditText edtClinicName =
-                createEditText("Tên phòng khám");
-
-        // ADMIN chỉ nhập thông tin tiêm chủng; không tải ảnh dấu mộc tại đây.
-        form.addView(edtVaccineName);
-        form.addView(edtInjectionDate);
-        form.addView(edtNextDueDate);
-        form.addView(edtClinicName);
-
-        // Điền dữ liệu cũ khi ADMIN chỉnh sửa hồ sơ.
         if (editing != null) {
-            edtVaccineName.setText(editing.getVaccineName());
+            actvVaccineName.setText(editing.getVaccineName(), false);
             edtInjectionDate.setText(editing.getInjectionDate());
             edtNextDueDate.setText(editing.getNextDueDate());
             edtClinicName.setText(editing.getClinicName());
+        } else {
+            edtInjectionDate.setText(todayStr);
+            Calendar defaultDue = Calendar.getInstance();
+            defaultDue.add(Calendar.MONTH, 1);
+            edtNextDueDate.setText(isoFormat.format(defaultDue.getTime()));
         }
 
-        // Cho phép cuộn biểu mẫu trên màn hình nhỏ.
-        ScrollView scrollView = new ScrollView(requireContext());
-        scrollView.setFillViewport(true);
-        scrollView.setVerticalScrollBarEnabled(true);
-        scrollView.addView(form);
+        View.OnClickListener openInjectionPicker = v -> {
+            if (!isAdded()) return;
+            Calendar cal = parseIsoCalendar(edtInjectionDate.getText().toString().trim());
+            DatePickerDialog picker = new DatePickerDialog(
+                    requireContext(),
+                    (view, year, month, dayOfMonth) -> {
+                        String picked = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                        edtInjectionDate.setText(picked);
+                        FormErrorHelper.clearError(tilInjectionDate);
+                        String currentDue = edtNextDueDate.getText().toString().trim();
+                        if (!isValidDate(currentDue) || currentDue.compareTo(picked) <= 0) {
+                            Calendar nextCal = parseIsoCalendar(picked);
+                            nextCal.add(Calendar.DAY_OF_MONTH, 30);
+                            edtNextDueDate.setText(isoFormat.format(nextCal.getTime()));
+                            FormErrorHelper.clearError(tilNextDueDate);
+                        }
+                    },
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH)
+            );
+            picker.getDatePicker().setMaxDate(System.currentTimeMillis());
+            picker.show();
+        };
+        edtInjectionDate.setOnClickListener(openInjectionPicker);
+        tilInjectionDate.setStartIconOnClickListener(openInjectionPicker);
+
+        View.OnClickListener openNextDuePicker = v -> {
+            if (!isAdded()) return;
+            String injText = edtInjectionDate.getText().toString().trim();
+            Calendar minCal = parseIsoCalendar(isValidDate(injText) ? injText : todayStr);
+            minCal.set(Calendar.HOUR_OF_DAY, 0);
+            minCal.set(Calendar.MINUTE, 0);
+            minCal.set(Calendar.SECOND, 0);
+            minCal.set(Calendar.MILLISECOND, 0);
+            minCal.add(Calendar.DAY_OF_MONTH, 1);
+
+            Calendar cal = parseIsoCalendar(edtNextDueDate.getText().toString().trim());
+            if (cal.getTimeInMillis() < minCal.getTimeInMillis()) {
+                cal.setTimeInMillis(minCal.getTimeInMillis());
+            }
+
+            DatePickerDialog picker = new DatePickerDialog(
+                    requireContext(),
+                    (view, year, month, dayOfMonth) -> {
+                        String picked = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                        edtNextDueDate.setText(picked);
+                        FormErrorHelper.clearError(tilNextDueDate);
+                    },
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH)
+            );
+            picker.getDatePicker().setMinDate(minCal.getTimeInMillis());
+            picker.show();
+        };
+        edtNextDueDate.setOnClickListener(openNextDuePicker);
+        tilNextDueDate.setStartIconOnClickListener(openNextDuePicker);
+
+        btnQuick5Days.setOnClickListener(v -> applyRelativeDueDate(edtInjectionDate, edtNextDueDate, tilNextDueDate, Calendar.DAY_OF_MONTH, 5));
+        btnQuick1Month.setOnClickListener(v -> applyRelativeDueDate(edtInjectionDate, edtNextDueDate, tilNextDueDate, Calendar.MONTH, 1));
+        btnQuick1Year.setOnClickListener(v -> applyRelativeDueDate(edtInjectionDate, edtNextDueDate, tilNextDueDate, Calendar.YEAR, 1));
 
         AlertDialog dialog =
                 new AlertDialog.Builder(requireContext())
                         .setTitle(editing == null
                                 ? "Thêm hồ sơ tiêm chủng"
                                 : "Cập nhật hồ sơ tiêm chủng")
-                        .setView(scrollView)
+                        .setView(dialogView)
                         .setNegativeButton("Hủy", null)
                         .setPositiveButton("Lưu", null)
                         .create();
@@ -1372,62 +1446,37 @@ public class VaccineAlertFragment extends Fragment {
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE);
 
             saveButton.setOnClickListener(v -> {
+                FormErrorHelper.clearAll(tilVaccineName, tilInjectionDate, tilNextDueDate);
 
-                String vaccineName =
-                        edtVaccineName.getText().toString().trim();
+                String vaccineName = actvVaccineName.getText().toString().trim();
+                String injectionDate = edtInjectionDate.getText().toString().trim();
+                String nextDueDate = edtNextDueDate.getText().toString().trim();
+                String clinicName = edtClinicName.getText().toString().trim();
 
-                String injectionDate =
-                        edtInjectionDate.getText().toString().trim();
-
-                String nextDueDate =
-                        edtNextDueDate.getText().toString().trim();
-
-                String clinicName =
-                        edtClinicName.getText().toString().trim();
-
-                if (TextUtils.isEmpty(vaccineName)
-                        || TextUtils.isEmpty(injectionDate)
-                        || TextUtils.isEmpty(nextDueDate)) {
-
-                    showToast(
-                            "Vui lòng nhập đầy đủ thông tin bắt buộc."
-                    );
-
-                    return;
+                boolean hasError = false;
+                if (TextUtils.isEmpty(vaccineName)) {
+                    FormErrorHelper.showError(tilVaccineName, actvVaccineName, "Vui lòng chọn hoặc nhập tên vắc-xin");
+                    hasError = true;
+                }
+                if (!isValidDate(injectionDate)) {
+                    FormErrorHelper.showError(tilInjectionDate, edtInjectionDate, "Vui lòng chọn ngày tiêm hợp lệ");
+                    hasError = true;
+                } else {
+                    String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                    if (injectionDate.compareTo(today) > 0) {
+                        FormErrorHelper.showError(tilInjectionDate, edtInjectionDate, "Ngày tiêm không được lớn hơn hôm nay");
+                        hasError = true;
+                    }
+                }
+                if (!isValidDate(nextDueDate)) {
+                    FormErrorHelper.showError(tilNextDueDate, edtNextDueDate, "Vui lòng chọn ngày tiêm tiếp theo");
+                    hasError = true;
+                } else if (isValidDate(injectionDate) && nextDueDate.compareTo(injectionDate) <= 0) {
+                    FormErrorHelper.showError(tilNextDueDate, edtNextDueDate, "Ngày tiêm tiếp theo phải sau ngày tiêm");
+                    hasError = true;
                 }
 
-                if (!isValidDate(injectionDate)
-                        || !isValidDate(nextDueDate)) {
-
-                    showToast(
-                            "Ngày phải đúng định dạng yyyy-MM-dd."
-                    );
-
-                    return;
-                }
-
-                String today = new SimpleDateFormat(
-                        "yyyy-MM-dd",
-                        Locale.US
-                ).format(new Date());
-
-                if (injectionDate.compareTo(today) > 0) {
-
-                    showToast(
-                            "Ngày tiêm không được lớn hơn ngày hiện tại!"
-                    );
-
-                    return;
-                }
-
-                if (nextDueDate.compareTo(injectionDate) <= 0) {
-
-                    showToast(
-                            "Ngày tiêm tiếp theo phải sau ngày tiêm."
-                    );
-
-                    return;
-                }
+                if (hasError) return;
 
                 createVaccination(
                         editing,
@@ -1441,6 +1490,29 @@ public class VaccineAlertFragment extends Fragment {
         });
 
         dialog.show();
+    }
+
+    private Calendar parseIsoCalendar(String dateStr) {
+        Calendar cal = Calendar.getInstance();
+        if (isValidDate(dateStr)) {
+            try {
+                Date parsed = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dateStr);
+                if (parsed != null) {
+                    cal.setTime(parsed);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return cal;
+    }
+
+    private void applyRelativeDueDate(EditText edtInjection, EditText edtDue, TextInputLayout tilDue, int field, int amount) {
+        String baseStr = edtInjection.getText().toString().trim();
+        Calendar cal = parseIsoCalendar(baseStr);
+        cal.add(field, amount);
+        String formatted = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.getTime());
+        edtDue.setText(formatted);
+        FormErrorHelper.clearError(tilDue);
     }
 
     private EditText createEditText(String hint) {

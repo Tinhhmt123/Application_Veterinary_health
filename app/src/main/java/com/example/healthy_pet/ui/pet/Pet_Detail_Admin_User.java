@@ -1,6 +1,7 @@
 package com.example.healthy_pet.ui.pet;
 
 import android.app.AlertDialog;
+import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -13,6 +14,8 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -38,13 +41,18 @@ import com.example.healthy_pet.ui.Page_Admin;
 import com.example.healthy_pet.ui.Page_User;
 import com.example.healthy_pet.ui.component.Pet_Form_Admin_User;
 import com.example.healthy_pet.ui.component.Weight_Logs_Admin_User;
+import com.example.healthy_pet.utils.FormErrorHelper;
 import com.example.healthy_pet.utils.ImageMultipartUtils;
 import com.example.healthy_pet.utils.SessionManager;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputLayout;
+
+import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -606,6 +614,16 @@ public class Pet_Detail_Admin_User extends Fragment {
     // FORM THÊM / SỬA HỒ SƠ TIÊM
     // =====================================================
 
+    private static final String[] COMMON_VACCINES = new String[]{
+            "Vắc-xin 5 bệnh (Chó - DHPPi)",
+            "Vắc-xin 7 bệnh (Chó - DHPPi + L)",
+            "Vắc-xin phòng Dại (Rabies)",
+            "Vắc-xin 4 bệnh (Mèo - FVRCP)",
+            "Vắc-xin 3 bệnh (Mèo - FPV/FHV/FCV)",
+            "Vắc-xin phòng nấm da",
+            "Vắc-xin Lepto & Corona"
+    };
+
     private void showVaccinationDialog(
             @Nullable VaccinationRecord editing
     ) {
@@ -619,36 +637,116 @@ public class Pet_Detail_Admin_User extends Fragment {
             return;
         }
 
-        LinearLayout form = new LinearLayout(requireContext());
-        form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(20), dp(8), dp(20), dp(12));
+        View dialogView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_vaccination_form, null);
 
-        EditText vaccine = createInput("Tên vaccine");
-        EditText injection = createInput("Ngày tiêm (yyyy-MM-dd)");
-        EditText due = createInput("Ngày tiêm tiếp theo (yyyy-MM-dd)");
-        EditText clinic = createInput("Tên phòng khám (không bắt buộc)");
+        TextInputLayout tilVaccineName = dialogView.findViewById(R.id.tilVaccineName);
+        AutoCompleteTextView actvVaccineName = dialogView.findViewById(R.id.actvVaccineName);
+        TextInputLayout tilInjectionDate = dialogView.findViewById(R.id.tilInjectionDate);
+        EditText edtInjectionDate = dialogView.findViewById(R.id.edtInjectionDate);
+        TextInputLayout tilNextDueDate = dialogView.findViewById(R.id.tilNextDueDate);
+        EditText edtNextDueDate = dialogView.findViewById(R.id.edtNextDueDate);
+        EditText edtClinicName = dialogView.findViewById(R.id.edtClinicName);
 
-        form.addView(vaccine);
+        MaterialButton btnQuick5Days = dialogView.findViewById(R.id.btnQuickDue5Days);
+        MaterialButton btnQuick1Month = dialogView.findViewById(R.id.btnQuickDue1Month);
+        MaterialButton btnQuick1Year = dialogView.findViewById(R.id.btnQuickDue1Year);
 
-        form.addView(injection);
-        form.addView(due);
-        form.addView(clinic);
+        ArrayAdapter<String> vaccineAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_dropdown_item_1line,
+                COMMON_VACCINES
+        );
+        actvVaccineName.setAdapter(vaccineAdapter);
+        actvVaccineName.setOnClickListener(v -> actvVaccineName.showDropDown());
+
+        FormErrorHelper.attachAutoClear(tilVaccineName, actvVaccineName);
+        FormErrorHelper.attachAutoClear(tilInjectionDate, edtInjectionDate);
+        FormErrorHelper.attachAutoClear(tilNextDueDate, edtNextDueDate);
+
+        SimpleDateFormat isoFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        String todayStr = isoFormat.format(new Date());
 
         if (editing != null) {
-            vaccine.setText(editing.getVaccineName());
-            injection.setText(editing.getInjectionDate());
-            due.setText(editing.getNextDueDate());
-            clinic.setText(editing.getClinicName());
-
+            actvVaccineName.setText(editing.getVaccineName(), false);
+            edtInjectionDate.setText(editing.getInjectionDate());
+            edtNextDueDate.setText(editing.getNextDueDate());
+            edtClinicName.setText(editing.getClinicName());
+        } else {
+            edtInjectionDate.setText(todayStr);
+            Calendar defaultDue = Calendar.getInstance();
+            defaultDue.add(Calendar.MONTH, 1);
+            edtNextDueDate.setText(isoFormat.format(defaultDue.getTime()));
         }
 
-        ScrollView scrollView = new ScrollView(requireContext());
-        scrollView.setFillViewport(true);
-        scrollView.addView(form);
+        // Mở DatePicker cho Ngày tiêm (không cho chọn tương lai)
+        View.OnClickListener openInjectionPicker = v -> {
+            if (!isAdded()) return;
+            Calendar cal = parseIsoCalendar(edtInjectionDate.getText().toString().trim());
+            DatePickerDialog picker = new DatePickerDialog(
+                    requireContext(),
+                    (view, year, month, dayOfMonth) -> {
+                        String picked = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                        edtInjectionDate.setText(picked);
+                        FormErrorHelper.clearError(tilInjectionDate);
+                        String currentDue = edtNextDueDate.getText().toString().trim();
+                        if (!isValidDate(currentDue) || currentDue.compareTo(picked) <= 0) {
+                            Calendar nextCal = parseIsoCalendar(picked);
+                            nextCal.add(Calendar.DAY_OF_MONTH, 30);
+                            edtNextDueDate.setText(isoFormat.format(nextCal.getTime()));
+                            FormErrorHelper.clearError(tilNextDueDate);
+                        }
+                    },
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH)
+            );
+            picker.getDatePicker().setMaxDate(System.currentTimeMillis());
+            picker.show();
+        };
+        edtInjectionDate.setOnClickListener(openInjectionPicker);
+        tilInjectionDate.setStartIconOnClickListener(openInjectionPicker);
+
+        // Mở DatePicker cho Ngày tiêm tiếp theo (bắt buộc > ngày tiêm)
+        View.OnClickListener openNextDuePicker = v -> {
+            if (!isAdded()) return;
+            String injText = edtInjectionDate.getText().toString().trim();
+            Calendar minCal = parseIsoCalendar(isValidDate(injText) ? injText : todayStr);
+            minCal.set(Calendar.HOUR_OF_DAY, 0);
+            minCal.set(Calendar.MINUTE, 0);
+            minCal.set(Calendar.SECOND, 0);
+            minCal.set(Calendar.MILLISECOND, 0);
+            minCal.add(Calendar.DAY_OF_MONTH, 1);
+
+            Calendar cal = parseIsoCalendar(edtNextDueDate.getText().toString().trim());
+            if (cal.getTimeInMillis() < minCal.getTimeInMillis()) {
+                cal.setTimeInMillis(minCal.getTimeInMillis());
+            }
+
+            DatePickerDialog picker = new DatePickerDialog(
+                    requireContext(),
+                    (view, year, month, dayOfMonth) -> {
+                        String picked = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                        edtNextDueDate.setText(picked);
+                        FormErrorHelper.clearError(tilNextDueDate);
+                    },
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH)
+            );
+            picker.getDatePicker().setMinDate(minCal.getTimeInMillis());
+            picker.show();
+        };
+        edtNextDueDate.setOnClickListener(openNextDuePicker);
+        tilNextDueDate.setStartIconOnClickListener(openNextDuePicker);
+
+        btnQuick5Days.setOnClickListener(v -> applyRelativeDueDate(edtInjectionDate, edtNextDueDate, tilNextDueDate, Calendar.DAY_OF_MONTH, 5));
+        btnQuick1Month.setOnClickListener(v -> applyRelativeDueDate(edtInjectionDate, edtNextDueDate, tilNextDueDate, Calendar.MONTH, 1));
+        btnQuick1Year.setOnClickListener(v -> applyRelativeDueDate(edtInjectionDate, edtNextDueDate, tilNextDueDate, Calendar.YEAR, 1));
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle(editing == null ? "Thêm hồ sơ tiêm" : "Sửa hồ sơ tiêm")
-                .setView(scrollView)
+                .setView(dialogView)
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Lưu", null)
                 .create();
@@ -656,40 +754,37 @@ public class Pet_Detail_Admin_User extends Fragment {
         dialog.setOnShowListener(d ->
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                         .setOnClickListener(v -> {
-                            String name = vaccine.getText().toString().trim();
-                            String date = injection.getText().toString().trim();
-                            String next = due.getText().toString().trim();
-                            String clinicName = clinic.getText().toString().trim();
+                            FormErrorHelper.clearAll(tilVaccineName, tilInjectionDate, tilNextDueDate);
 
-                            if (name.isEmpty() || !isValidDate(date) || !isValidDate(next)) {
-                                Toast.makeText(
-                                        requireContext(),
-                                        "Vui lòng nhập tên vaccine và ngày đúng yyyy-MM-dd.",
-                                        Toast.LENGTH_LONG
-                                ).show();
-                                return;
+                            String name = actvVaccineName.getText().toString().trim();
+                            String date = edtInjectionDate.getText().toString().trim();
+                            String next = edtNextDueDate.getText().toString().trim();
+                            String clinicName = edtClinicName.getText().toString().trim();
+
+                            boolean hasError = false;
+                            if (name.isEmpty()) {
+                                FormErrorHelper.showError(tilVaccineName, actvVaccineName, "Vui lòng chọn hoặc nhập tên vắc-xin");
+                                hasError = true;
+                            }
+                            if (!isValidDate(date)) {
+                                FormErrorHelper.showError(tilInjectionDate, edtInjectionDate, "Vui lòng chọn ngày tiêm hợp lệ");
+                                hasError = true;
+                            } else {
+                                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                                if (date.compareTo(today) > 0) {
+                                    FormErrorHelper.showError(tilInjectionDate, edtInjectionDate, "Ngày tiêm không được lớn hơn hôm nay");
+                                    hasError = true;
+                                }
+                            }
+                            if (!isValidDate(next)) {
+                                FormErrorHelper.showError(tilNextDueDate, edtNextDueDate, "Vui lòng chọn ngày tiêm tiếp theo");
+                                hasError = true;
+                            } else if (isValidDate(date) && next.compareTo(date) <= 0) {
+                                FormErrorHelper.showError(tilNextDueDate, edtNextDueDate, "Ngày tiêm tiếp theo phải sau ngày tiêm");
+                                hasError = true;
                             }
 
-                            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                                    .format(new Date());
-
-                            if (date.compareTo(today) > 0) {
-                                Toast.makeText(
-                                        requireContext(),
-                                        "Ngày tiêm không được ở tương lai.",
-                                        Toast.LENGTH_LONG
-                                ).show();
-                                return;
-                            }
-
-                            if (next.compareTo(date) <= 0) {
-                                Toast.makeText(
-                                        requireContext(),
-                                        "Ngày tiêm tiếp theo phải sau ngày tiêm hiện tại.",
-                                        Toast.LENGTH_LONG
-                                ).show();
-                                return;
-                            }
+                            if (hasError) return;
 
                             saveVaccination(
                                     editing,
@@ -703,6 +798,29 @@ public class Pet_Detail_Admin_User extends Fragment {
         );
 
         dialog.show();
+    }
+
+    private Calendar parseIsoCalendar(String dateStr) {
+        Calendar cal = Calendar.getInstance();
+        if (isValidDate(dateStr)) {
+            try {
+                Date parsed = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dateStr);
+                if (parsed != null) {
+                    cal.setTime(parsed);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return cal;
+    }
+
+    private void applyRelativeDueDate(EditText edtInjection, EditText edtDue, TextInputLayout tilDue, int field, int amount) {
+        String baseStr = edtInjection.getText().toString().trim();
+        Calendar cal = parseIsoCalendar(baseStr);
+        cal.add(field, amount);
+        String formatted = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.getTime());
+        edtDue.setText(formatted);
+        FormErrorHelper.clearError(tilDue);
     }
 
     // =====================================================
@@ -725,8 +843,12 @@ public class Pet_Detail_Admin_User extends Fragment {
             return;
         }
 
+        if (sessionManager != null && !TextUtils.isEmpty(sessionManager.getAccessToken())) {
+            RetrofitClient.setAccessToken(sessionManager.getAccessToken());
+        }
+
         isSavingVaccination = true;
-        btnAddVaccination.setEnabled(false);
+        if (btnAddVaccination != null) btnAddVaccination.setEnabled(false);
 
         RequestBody petId = createPart(String.valueOf(currentPet.getId()));
         RequestBody vaccineName = createPart(name);
@@ -764,7 +886,7 @@ public class Pet_Detail_Admin_User extends Fragment {
                 } else {
                     Toast.makeText(
                             requireContext(),
-                            "Lưu hồ sơ thất bại. Mã lỗi: " + response.code(),
+                            extractErrorDetail(response, "Lưu hồ sơ thất bại"),
                             Toast.LENGTH_LONG
                     ).show();
                 }
@@ -786,6 +908,34 @@ public class Pet_Detail_Admin_User extends Fragment {
                 ).show();
             }
         });
+    }
+
+    private String extractErrorDetail(Response<?> response, String prefix) {
+        String detail = "";
+        try {
+            if (response.errorBody() != null) {
+                String raw = response.errorBody().string();
+                if (!TextUtils.isEmpty(raw)) {
+                    JSONObject obj = new JSONObject(raw);
+                    if (obj.has("message") && !obj.isNull("message")) {
+                        detail = obj.optString("message");
+                    } else if (obj.has("detail") && !obj.isNull("detail")) {
+                        detail = obj.optString("detail");
+                    } else if (obj.has("error") && !obj.isNull("error")) {
+                        detail = obj.optString("error");
+                    } else {
+                        detail = raw;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        if (response.code() == 401 && TextUtils.isEmpty(detail)) {
+            detail = "Phiên đăng nhập đã hết hạn, vui lòng đăng xuất và đăng nhập lại.";
+        }
+        return TextUtils.isEmpty(detail)
+                ? prefix + " (Mã lỗi: " + response.code() + ")"
+                : prefix + ": " + detail;
     }
 
     // USER chỉ cập nhật ảnh dấu mộc của hồ sơ thuộc thú cưng chính mình.
@@ -965,13 +1115,15 @@ public class Pet_Detail_Admin_User extends Fragment {
     private RequestBody createPart(String value) {
 
         return RequestBody.create(
-                MediaType.parse("text/plain"),
+                MediaType.parse("text/plain; charset=utf-8"),
                 value == null ? "" : value
         );
     }
 
     private boolean isValidDate(String value) {
-
+        if (value == null || !value.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return false;
+        }
         try {
 
             SimpleDateFormat format =

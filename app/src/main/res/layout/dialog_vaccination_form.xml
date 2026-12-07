@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/stitch_surface_card"
+    android:fillViewport="true"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvVaccineDialogSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_stitch_pill_secondary"
+            android:lineSpacingExtra="2dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:text="Chọn hoặc nhập tên vắc-xin và chạm vào ô ngày để mở lịch chọn"
+            android:textColor="@color/stitch_on_secondary_container"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <!-- 1. Tên vắc-xin (có gợi ý chọn nhanh hoặc tự gõ) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilVaccineName"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:hint="Tên vắc-xin *"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary"
+            app:boxStrokeErrorColor="@color/stitch_error"
+            app:errorTextAppearance="@style/StitchErrorTextAppearance"
+            app:errorTextColor="@color/stitch_error"
+            app:startIconDrawable="@drawable/ic_ms_vaccines"
+            app:startIconTint="@color/stitch_primary">
+
+            <AutoCompleteTextView
+                android:id="@+id/actvVaccineName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:completionThreshold="0"
+                android:inputType="textCapSentences"
+                android:paddingVertical="12dp"
+                android:singleLine="true"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- 2. Ngày tiêm (chạm mở DatePickerDialog) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilInjectionDate"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="Ngày tiêm (chạm để chọn) *"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary"
+            app:boxStrokeErrorColor="@color/stitch_error"
+            app:errorTextAppearance="@style/StitchErrorTextAppearance"
+            app:errorTextColor="@color/stitch_error"
+            app:startIconDrawable="@drawable/ic_nav_calendar_outline"
+            app:startIconTint="@color/stitch_primary">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtInjectionDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:cursorVisible="false"
+                android:focusable="false"
+                android:inputType="none"
+                android:singleLine="true"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- 3. Ngày tiêm tiếp theo (chạm mở DatePickerDialog) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilNextDueDate"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="Ngày tiêm tiếp theo (chạm để chọn) *"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary"
+            app:boxStrokeErrorColor="@color/stitch_error"
+            app:errorTextAppearance="@style/StitchErrorTextAppearance"
+            app:errorTextColor="@color/stitch_error"
+            app:startIconDrawable="@drawable/ic_nav_calendar_outline"
+            app:startIconTint="@color/stitch_primary">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtNextDueDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:cursorVisible="false"
+                android:focusable="false"
+                android:inputType="none"
+                android:singleLine="true"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Nút gợi ý chọn nhanh khoảng thời gian tái chủng -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="4dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuickDue5Days"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="+5 ngày"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="@color/stitch_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuickDue1Month"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="+1 tháng"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="@color/stitch_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuickDue1Year"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="+1 năm"
+                android:textAllCaps="false"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="@color/stitch_primary" />
+        </LinearLayout>
+
+        <!-- 4. Tên phòng khám (không bắt buộc) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilClinicName"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="Tên phòng khám (không bắt buộc)"
+            app:boxBackgroundColor="@color/stitch_surface_low"
+            app:boxCornerRadiusBottomEnd="14dp"
+            app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp"
+            app:boxCornerRadiusTopStart="14dp"
+            app:boxStrokeColor="@color/stitch_primary"
+            app:startIconDrawable="@drawable/ic_ms_location"
+            app:startIconTint="@color/stitch_primary">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtClinicName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapWords"
+                android:singleLine="true"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </LinearLayout>
+</ScrollView>
