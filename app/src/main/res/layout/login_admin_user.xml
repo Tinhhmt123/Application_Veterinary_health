@@ -232,6 +232,11 @@
                     android:textSize="14.5sp"
                     android:textStyle="bold"
                     app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_google_logo"
+                    app:iconGravity="textStart"
+                    app:iconPadding="10dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@null"
                     app:strokeColor="@color/stitch_outline_variant"
                     app:strokeWidth="1.2dp" />
 
